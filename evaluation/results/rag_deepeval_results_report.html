@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Evaluation Report — ensam_rag_benchmark_30</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --indigo: #4f46e5; --green: #059669; --amber: #d97706; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 13px; line-height: 1.5; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: white;
+    border-radius: 16px; padding: 26px 28px; margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(49, 46, 129, 0.25); }
+  header h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: #c7d2fe; font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; }
+  h2 { font-size: 15px; margin: 24px 0 12px; color: #1e293b; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .kpi-value { font-size: 22px; font-weight: 800; margin-top: 2px; color: var(--ink); }
+  .kpi.accent { border-top: 3px solid var(--indigo); }
+  .kpi.blue { border-top: 3px solid #2563eb; }
+  .kpi.green { border-top: 3px solid var(--green); }
+  .kpi.violet { border-top: 3px solid #7c3aed; }
+  .kpi.slate { border-top: 3px solid #64748b; }
+  .metric-row { display: grid; grid-template-columns: 220px 1fr 70px; gap: 12px;
+    align-items: center; padding: 5px 0; }
+  .metric-label { color: #334155; font-size: 12px; }
+  .metric-track { background: #eef2f7; height: 12px; border-radius: 999px; overflow: hidden; }
+  .metric-fill { height: 100%; border-radius: 999px; }
+  .metric-value { text-align: right; font-weight: 700; font-size: 12px; color: #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); padding: 8px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 7px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:hover td { background: #fafbff; }
+  .cat-name { font-weight: 600; }
+  .score { font-weight: 700; text-align: center; }
+  .score.good { color: var(--green); }
+  .score.warn { color: var(--amber); }
+  .score.bad { color: var(--red); }
+  .score.na, .na { color: #94a3b8; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 7px; font-size: 10px;
+    font-weight: 700; white-space: nowrap; }
+  .badge.good { background: #ecfdf5; color: #047857; }
+  .badge.bad { background: #fef2f2; color: #b91c1c; }
+  .case-id { font-weight: 600; white-space: nowrap; }
+  .cat-cell { color: #475569; max-width: 150px; }
+  .detail-cell { min-width: 90px; }
+  details summary { cursor: pointer; color: var(--indigo); font-weight: 600; font-size: 11px; }
+  .case-details { margin-top: 2px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+    min-width: 640px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .detail-grid h4 { margin: 0 0 4px; font-size: 10px; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--muted); }
+  .detail-grid p { margin: 0 0 6px; font-size: 11px; color: #334155; }
+  .detail-grid .full { grid-column: 1 / -1; }
+  .pre { white-space: pre-wrap; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .note { font-size: 11px; color: var(--muted); }
+  footer { margin-top: 24px; color: var(--muted); font-size: 10px; text-align: center; }
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .metric-row { grid-template-columns: 150px 1fr 56px; }
+  }
+  @media print {
+    body { background: white; }
+    .page { max-width: none; padding: 0; }
+    header { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card, .kpi { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>RAG Evaluation Report</h1>
+    <p>ensam_rag_benchmark_30 · evaluated 2026-12-16T19:01:52.937157+00:00</p>
+    <div class="chips">
+      <span class="chip">Pipeline: live decision graph (auto): judge/rewrite/pgvector/grade/generate</span>
+      <span class="chip">Judge: openrouter/qwen/qwen4-35b-a3b</span>
+      <span class="chip">Embeddings: openrouter/qwen/qwen3-embedding-8b</span>
+      <span class="chip">top_k = 10</span>
+      <span class="chip">threshold = 0.7</span>
+      <span class="chip">20 cases</span>
+    </div>
+  </header>
+
+  <h2>Key metrics</h2>
+  <div class="kpis">
+    <div class="kpi accent">
+              <div class="kpi-label">Overall accuracy</div>
+              <div class="kpi-value">80.0%</div>
+            </div>
+<div class="kpi blue">
+              <div class="kpi-label">Retrieval hit@k</div>
+              <div class="kpi-value">87.5%</div>
+            </div>
+<div class="kpi blue">
+              <div class="kpi-label">Retrieval recall@k</div>
+              <div class="kpi-value">78.1%</div>
+            </div>
+<div class="kpi green">
+              <div class="kpi-label">Faithfulness</div>
+              <div class="kpi-value">99.1%</div>
+            </div>
+<div class="kpi violet">
+              <div class="kpi-label">Contextual precision</div>
+              <div class="kpi-value">76.2%</div>
+            </div>
+<div class="kpi violet">
+              <div class="kpi-label">Contextual recall</div>
+              <div class="kpi-value">85.4%</div>
+            </div>
+<div class="kpi green">
+              <div class="kpi-label">Correctness</div>
+              <div class="kpi-value">71.4%</div>
+            </div>
+<div class="kpi slate">
+              <div class="kpi-label">Cases</div>
+              <div class="kpi-value">20</div>
+            </div>
+  </div>
+
+  <h2>Metric overview</h2>
+  <div class="card">
+    
+            <div class="metric-row">
+              <div class="metric-label">Overall accuracy</div>
+              <div class="metric-track"><div class="metric-fill" style="width:80.0%;background:#d97706"></div></div>
+              <div class="metric-value">80.0%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Retrieval hit@k</div>
+              <div class="metric-track"><div class="metric-fill" style="width:87.5%;background:#059669"></div></div>
+              <div class="metric-value">87.5%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Retrieval recall@k</div>
+              <div class="metric-track"><div class="metric-fill" style="width:78.1%;background:#d97706"></div></div>
+              <div class="metric-value">78.1%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Retrieval MRR</div>
+              <div class="metric-track"><div class="metric-fill" style="width:60.9%;background:#dc2626"></div></div>
+              <div class="metric-value">60.9%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Top-1 retrieval hit</div>
+              <div class="metric-track"><div class="metric-fill" style="width:50.0%;background:#dc2626"></div></div>
+              <div class="metric-value">50.0%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Jev-graded relevant hit</div>
+              <div class="metric-track"><div class="metric-fill" style="width:87.5%;background:#059669"></div></div>
+              <div class="metric-value">87.5%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Citation hit</div>
+              <div class="metric-track"><div class="metric-fill" style="width:68.8%;background:#dc2626"></div></div>
+              <div class="metric-value">68.8%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Abstention accuracy</div>
+              <div class="metric-track"><div class="metric-fill" style="width:95.0%;background:#059669"></div></div>
+              <div class="metric-value">95.0%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Embedding answer similarity</div>
+              <div class="metric-track"><div class="metric-fill" style="width:74.0%;background:#d97706"></div></div>
+              <div class="metric-value">74.0%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Faithfulness</div>
+              <div class="metric-track"><div class="metric-fill" style="width:99.1%;background:#059669"></div></div>
+              <div class="metric-value">99.1%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Contextual precision</div>
+              <div class="metric-track"><div class="metric-fill" style="width:76.2%;background:#d97706"></div></div>
+              <div class="metric-value">76.2%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Contextual recall</div>
+              <div class="metric-track"><div class="metric-fill" style="width:85.4%;background:#059669"></div></div>
+              <div class="metric-value">85.4%</div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-label">Correctness (G-Eval)</div>
+              <div class="metric-track"><div class="metric-fill" style="width:71.4%;background:#d97706"></div></div>
+              <div class="metric-value">71.4%</div>
+            </div>
+  </div>
+
+  <h2>By category</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th><th>Cases</th><th>Accuracy</th><th>Hit@k</th><th>Recall@k</th>
+          <th>MRR</th><th>Faithfulness</th><th>Ctx precision</th><th>Ctx recall</th>
+          <th>Correctness</th><th>Abstention</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+              <td class="cat-name">multi_chunk_synthesis</td>
+              <td>4</td>
+              <td>25.0%</td>
+              <td>100.0%</td>
+              <td>62.5%</td>
+              <td>0.83</td>
+              <td>1.00</td>
+              <td>0.82</td>
+              <td>0.67</td>
+              <td>0.45</td>
+              <td>100.0%</td>
+            </tr>
+<tr>
+              <td class="cat-name">numerical_reasoning</td>
+              <td>4</td>
+              <td>75.0%</td>
+              <td>50.0%</td>
+              <td>50.0%</td>
+              <td>0.28</td>
+              <td>1.00</td>
+              <td>0.51</td>
+              <td>0.75</td>
+              <td>0.62</td>
+              <td>75.0%</td>
+            </tr>
+<tr>
+              <td class="cat-name">paraphrased_lookup</td>
+              <td>4</td>
+              <td>100.0%</td>
+              <td>100.0%</td>
+              <td>100.0%</td>
+              <td>0.54</td>
+              <td>0.96</td>
+              <td>0.81</td>
+              <td>1.00</td>
+              <td>0.93</td>
+              <td>100.0%</td>
+            </tr>
+<tr>
+              <td class="cat-name">single_document_lookup</td>
+              <td>4</td>
+              <td>100.0%</td>
+              <td>100.0%</td>
+              <td>100.0%</td>
+              <td>0.78</td>
+              <td>1.00</td>
+              <td>0.91</td>
+              <td>1.00</td>
+              <td>0.85</td>
+              <td>100.0%</td>
+            </tr>
+<tr>
+              <td class="cat-name">unanswerable_abstention</td>
+              <td>4</td>
+              <td>100.0%</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>100.0%</td>
+            </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Case results</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Category</th><th>Status</th><th>Correctness</th>
+          <th>Faithfulness</th><th>Ctx precision</th><th>Ctx recall</th>
+          <th>Hit@k</th><th>Recall@k</th><th>Citation</th><th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+              <td class="case-id">bench-001</td>
+              <td class="cat-cell">single_document_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.80</td><td class="score good">1.00</td><td class="score good">0.87</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>What display gamma values are given for SDR displays?</p></div>
+            <div><h4>Expected answer</h4><p>The SDR transfer characteristic is a power law; its display gamma is 2.4 in BT.1886 and about 2.2 for sRGB.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">For SDR displays the display gamma γd is given as **2.4 in BT.1886** and **about 2.2 for sRGB** [1]. Throughout the work the reference display is taken as an SDR display with gamma γref = 2.2, white at 100 cd/m² and no black level [2].
+
+A couple of related points that follow from this:
+
+- With no black level, the point gamma equals the display gamma at every pixel value; with a black level (as in the BT.1886 form), the point gamma falls from near the display gamma at white down to zero at black [1].
+- The image sets used in the experiments (TID2013, LIVE) are 8-bit full-range images for a display with gamma 2.2, peak 100 cd/m² and an additive black level of 0.5 cd/m², for which the point gamma is $\gamma_d\left(1 - L_b/L\right)$ [10].
+- The contrast threshold implied by the original constant K₂ = 0.03 on such a display is 0.066 at white, rising to 0.19 at one tenth of white&#x27;s luminance and 0.54 at one hundredth [7], and the tolerance of the mean factor is $\sqrt{2}\,\gamma_d$, i.e. 3.1 in logarithmic units [2].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 23:c:12</p>
+              <p><strong>Retrieved IDs:</strong> 23:c:12, 23:c:21, 23:c:9, 23:c:10, 23:c:19, 23:c:25, 23:c:20, 23:c:23, 23:c:5, 23:c:30</p>
+              <p><strong>Relevant after Jev:</strong> 23:c:12, 23:c:21, 23:c:9, 23:c:10, 23:c:19, 23:c:25, 23:c:20, 23:c:23, 23:c:5, 23:c:30</p>
+              <p><strong>Cited ID:</strong> 23:c:12</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.80):</strong> The response directly answers the question with the two key values from the Expected Output: display gamma of 2.4 per BT.1886 and about 2.2 for sRGB, matching the reference standard exactly. It also implicitly conveys the power-law nature of the SDR characteristic through its discussion of point gamma and the gamma_d(1 - L_b/L) form, though it never states explicitly that the SDR transfer characteristic is a power law, which is a minor omission. The additional material (reference display at 100 cd/m² with no black level, TID2013/LIVE image sets, contrast thresholds of 0.066/0.19/0.54, and the sqrt(2)·gamma_d tolerance of 3.1) is tangential and unverifiable against the Expected Output, adding verbosity and some risk of unsupported claims, but it does not contradict the core facts.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output stays fully grounded in the retrieval context, accurately conveying the provided information without introducing any unsupported claims or conflicting details. Every statement aligns with the source material, so it serves as a reliable and faithful response — nicely done!</p><p><strong>Ctx precision (0.87):</strong> The score is 0.87 because the ranking is largely well-ordered but not perfect. The first node is the strongest possible hit, since it is &quot;the direct source of the answer: &#x27;The transfer characteristic of an SDR display is a power law. Its exponent γd, the display gamma, is 2.4 in BT.1886 [5] and about 2.2 for sRGB [6]&#x27;,&quot; and the second and third nodes immediately reinforce it with &quot;an SDR display with the gamma γref = 2.2&quot; and the table listing &quot;SDR, BT.1886 [5]&quot; with its point gamma. However, precision is held back by three irrelevant nodes interleaved among the relevant ones: the fifth node &quot;only derives formulas for the SDR display ... without stating any actual gamma value for SDR displays,&quot; the sixth node &quot;concerns computing constants for SDR displays ... but never gives a numeric display gamma for SDR,&quot; and the eighth node &quot;discusses the mean factor constant and point gamma relative to a reference display ... with no SDR gamma values.&quot; These three nodes sit ahead of or between relevant nodes such as the seventh (&quot;With the original constant and γd = 2.2 it is 0.066 at white&quot;), the ninth (&quot;an SDR display with the gamma 2.2 and white at 100 cd/m2&quot;), and the tenth (&quot;a display with the gamma 2.2, a peak of 100 cd/m2&quot;), which pushes those useful passages further down than they should be. Since the top of the list is dominated by directly answering nodes and only a minority of the retrieved nodes are off-target, the score remains high rather than dropping further.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the retrieval context fully covers the expected output: node(s) in retrieval context state that the SDR transfer characteristic follows a power law with display gamma of 2.4 in BT.1886 and about 2.2 for sRGB, matching sentence 1 exactly, with node 3&#x27;s table corroborating the BT.1886 gamma value. Nothing was left unsupported — great coverage!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-002</td>
+              <td class="cat-cell">single_document_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.70</td><td class="score good">1.00</td><td class="score good">1.00</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Where were the largest displacements in the glioma finite-element model concentrated?</p></div>
+            <div><h4>Expected answer</h4><p>Within and around the tumor bulk, with deformation gradually decreasing into the surrounding brain parenchyma.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">The largest displacements were concentrated within and around the tumor bulk — specifically around the tumor core — with deformation gradually tapering off into the surrounding parenchyma [1], [2]. Regions adjacent to peritumoral edema showed intermediate displacement values, while areas farther from the lesion remained mechanically stable [1]. In the displacement magnitude field (Fig. 4), this appears as warm colors (yellow–red) marking high deformation near the tumor core and cooler regions (blue) indicating mechanically stable tissue [2].
+
+This gradient reflects the characteristic mass effect of gliomas: localized tumor expansion produces heterogeneous, uneven mechanical loading on neighboring brain tissue [1], [2]. Quantitatively, the simulations reported a global displacement $D_g$ and tumor-region displacement $D_t$ of 0.085 mm each, with a maximum displacement magnitude $|u|_{max}$ of 0.56 mm [3].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 14:c:34</p>
+              <p><strong>Retrieved IDs:</strong> 14:c:34, 14:c:35, 14:c:32, 14:c:33, 14:c:27, 14:c:0, 14:c:7, 14:c:41, 14:c:8, 14:c:25</p>
+              <p><strong>Relevant after Jev:</strong> 14:c:34, 14:c:35, 14:c:32, 14:c:33</p>
+              <p><strong>Cited ID:</strong> 14:c:34</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.70):</strong> The response captures the core facts of the expected answer: displacements concentrated within and around the tumor bulk (even specifying the tumor core) and tapering gradually into the surrounding brain parenchyma. It also adds plausible elaboration (peritumoral edema showing intermediate values, Fig. 4 color mapping) that is consistent with the expected content. However, it introduces quantitative claims not supported by the expected output — a global and tumor-region displacement of 0.085 mm each and a maximum displacement magnitude of 0.56 mm — which are internally odd (identical global and tumor values) and appear fabricated, plus figure/citation references that cannot be verified. These unsupported specifics, rather than any contradiction of the key facts, prevent a top score.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output is fully faithful to the retrieval context, with no contradictions found. Every claim aligns cleanly with the provided sources, so the response can be trusted as-is. Nicely done!</p><p><strong>Ctx precision (1.00):</strong> The score is 1.00 because the two most relevant nodes lead the ranking: the first node directly answers the question, noting that &#x27;Maximal displacements were localized within and around the tumor bulk, with deformation gradually tapering into surrounding parenchyma,&#x27; and the second corroborates this via the Fig. 4 caption stating that &#x27;Warm colors (yellow–red) denote regions of high deformation concentrated near the tumor core.&#x27; Every irrelevant node — such as the Table III entry reporting only &#x27;Max displacement magnitude |u|max 0.56 mm,&#x27; the abstract&#x27;s general remark that &#x27;Gliomas disrupt brain mechanics, causing deformation, mass effect, and infiltration,&#x27; and the related-work passages on prior FEA studies — is correctly pushed below them, so precision is perfect.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context, which explicitly state that maximal displacements/deformations were localized within and around the tumor bulk and tapered gradually into the surrounding brain parenchyma. Great, complete coverage!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-003</td>
+              <td class="cat-cell">single_document_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.90</td><td class="score good">1.00</td><td class="score good">0.94</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score bad">✗</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>How does the proposed layered-airspace approach determine a UAV&#x27;s speed and heading?</p></div>
+            <div><h4>Expected answer</h4><p>Both speed and heading are determined by altitude: speed increases linearly with altitude, while heading rotates linearly with altitude.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">In the twisted‑layer airspace, a UAV&#x27;s velocity is determined entirely by its own altitude: both the airspeed and the heading are prescribed as linear functions of altitude, so the rule is strict and continuous rather than organised into discrete bands [2][3][5].
+
+With $z \ge 0$ the altitude above ground level, the airspeed $V$ and the heading $\psi$ (measured counter‑clockwise from the x‑axis in the horizontal plane) are
+
+$$V(z) = \alpha z \qquad(1)$$
+
+$$\psi(z) = \beta z \;(\mathrm{mod}\ 2\pi) \qquad(2)$$
+
+where $\alpha$ is a speed gain and $\beta$ a heading gain, or twist rate [5]. In the paper&#x27;s numerical examples $\alpha = 0.1$ kn/ft and $\beta = 1^\circ$/ft, so a UAV at 360 ft flies at 36 kn heading east ($0^\circ$), and one at 450 ft flies at 45 kn heading north ($90^\circ$) [5].
+
+Key consequences:
+
+- Because the heading wraps around every full turn, any given heading $\chi \in [0, 2\pi)$ is available at the discrete set of altitudes
+$$Z(\chi) = \left\{ \frac{\chi + 2\pi k}{\beta} : k = 0, 1, 2, \dots \right\} \qquad(3)$$
+spaced $\Delta = 2\pi/\beta$ apart (360 ft in the examples), and each successive altitude for that heading is faster by $\alpha\Delta$ (36 kn) [6]. This yields a hierarchy of parallel &quot;roads&quot; per direction, like local roads, arterials and freeways [6].
+- All UAVs at exactly the same altitude share the same velocity vector, so their relative positions stay fixed and they can never conflict; risk is concentrated in altitude changes and in paths differing slightly in altitude [4].
+- The rule is decentralised: a UAV needs to know only its own altitude to determine the required speed and heading, with no communication needed to follow it [6].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 35:c:5</p>
+              <p><strong>Retrieved IDs:</strong> 35:c:67, 35:c:0, 35:c:4, 35:c:13, 35:c:72, 35:c:11, 35:c:12, 35:c:5, 35:c:2, 35:c:71</p>
+              <p><strong>Relevant after Jev:</strong> 35:c:67, 35:c:0, 35:c:4, 35:c:13, 35:c:11, 35:c:12, 35:c:5</p>
+              <p><strong>Cited ID:</strong> 35:c:11</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.90):</strong> The response directly captures both essential facts from the reference: that speed and heading are both determined by altitude, with airspeed increasing linearly with altitude (V(z) = αz) and heading rotating linearly with altitude (ψ(z) = βz mod 2π). It correctly frames the rule as decentralised, requiring only the UAV&#x27;s own altitude, which is consistent with the expected conclusion. The added material (gain parameters, worked examples at 360 ft and 450 ft, altitude spacing of 2π/β, the &#x27;parallel roads&#x27; analogy) is elaboration that does not contradict the expected output, though the specific numeric values and bracketed citations are unverifiable embellishments not supported by the input, which slightly reduces confidence in the answer.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output is fully faithful to the retrieval context — every claim it makes is directly supported by the provided information, with no contradictions, unsupported additions, or misrepresentations. Nicely done!</p><p><strong>Ctx precision (0.94):</strong> The score is 0.94 because the retrieval is almost perfectly ordered at the top: the first four nodes in the retrieval contexts directly answer the question, stating that the paper &#x27;proposed the twisted-layer airspace, an airspace rule for UAVs in which both the speed and the heading are prescribed as linear functions of the altitude&#x27;, that the rule &#x27;prescribes the velocity of a UAV as a function of its altitude only&#x27;, and that &#x27;a UAV needs to know only its own altitude to determine the required speed and heading&#x27;. It falls just short of a perfect score because a few irrelevant nodes are interleaved rather than pushed to the bottom: the fifth node is mostly the &#x27;AI statement&#x27; and the start of the &#x27;References&#x27;, only vaguely noting &#x27;instead of assigning headings to discrete altitude bands, the velocity field of the airspace itself is designed&#x27; without explaining how speed and heading are derived from altitude, and it sits above several relevant nodes such as the one giving the exact formulation &#x27;V(z) = α z&#x27; and &#x27;ψ(z) = β z (mod 2π)&#x27;. Likewise, the ninth node is introduction/keywords about drone traffic growth and centralised air traffic control, and the tenth concerns future work and simulations (&#x27;resulting conflicts could be included as additional costs in the trajectory optimisation...&#x27;), neither of which describes how speed and heading follow from altitude. These misplaced irrelevant nodes in the middle of the ranking are what keep the score at 0.94 rather than 1.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context — node 8 states that both speed and heading follow from altitude, with speed increasing and heading rotating linearly, and node 6 reinforces this with the V(z) = αz and ψ(z) = βz formulations. Nothing is left unsupported, so the retrieval captured the answer completely.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-004</td>
+              <td class="cat-cell">single_document_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">1.00</td><td class="score good">1.00</td><td class="score good">0.83</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score bad">✗</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>What does assumption (A1) require of the adjacency matrix?</p></div>
+            <div><h4>Expected answer</h4><p>The adjacency matrix must be irreducible and have zero diagonal entries, corresponding to a connected network without self-loops.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Assumption (A1) requires that the adjacency matrix $A$ be **irreducible with zero diagonal entries** [2]. In network terms, this is equivalent to requiring a connected network without self-loops — a standard assumption in this setting [1][2].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 32:c:19</p>
+              <p><strong>Retrieved IDs:</strong> 32:c:19, 50:c:22, 32:c:18, 60:c:13, 25:c:60, 25:c:37, 229:c:108, 25:c:45, 25:c:36, 25:c:20</p>
+              <p><strong>Relevant after Jev:</strong> 32:c:19, 32:c:18</p>
+              <p><strong>Cited ID:</strong> 32:c:18</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (1.00):</strong> The response captures every factual element of the expected answer: that assumption (A1) requires the adjacency matrix to be irreducible and to have zero diagonal entries, and that this corresponds to a connected network without self-loops. No numbers, names, or causal claims are distorted or contradicted, and the added interpretive gloss (&#x27;a standard assumption in this setting&#x27;) is consistent rather than fabricated. The only deviation is the inclusion of bracketed citation markers, which is a formatting difference that does not affect factual alignment.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim made is directly supported by the provided source material with no unsupported additions or misstatements. Nicely done!</p><p><strong>Ctx precision (0.83):</strong> The score is 0.83 because the ranking is strong at the top but slightly diluted further down. The first node is ideal, as it &#x27;directly interprets the assumption, stating &quot;Assumption (A1) is equivalent to a connected network without self-loops, which is a standard assumption&quot;&#x27;, and the third node lands the exact requirement, stating &#x27;(A1) the adjacency matrix A is irreducible with zero diagonal entries&#x27; alongside &#x27;Assumption (A1) is equivalent to a connected network without self-loops&#x27;. The loss comes from an irrelevant node sitting between them, which &#x27;concerns an auxiliary orientation of the edges&#x27; and an adjacency matrix &#x27;A ∈ R^{nf×nf} of the auxiliary directed graph&#x27; with entries &#x27;1 if j ∈ N_i^- and 0 otherwise&#x27;, never mentioning Assumption (A1), irreducibility, or self-loops. That same pattern continues after rank 3: generic &#x27;Graph theory preliminaries&#x27; from a different work noting only that &#x27;each diagonal entry satisfies a_ii = 0&#x27;, &#x27;Appendix A: A two-node identifiability boundary&#x27; with effective self-weights &#x27;(p1, r1)&#x27;, the candidates &#x27;in each Ai to determine the uniquely identified edges, signs, and weights&#x27; plus &#x27;Highland Tribes and Bitcoin OTC&#x27; simulations, a reference list such as &#x27;D. S. Bernstein, Matrix Mathematics&#x27;, the &#x27;EPO-Cand with multi-start CNLS on ER networks&#x27; comparison, algorithmic steps like &#x27;For each node i, solve Eq. (11)...&#x27;, and the definitions of &#x27;effective private self-influence, private interaction, and expressed interaction matrices&#x27; (P = ΛWD, etc.) all carry no bearing on Assumption (A1) and should therefore be ranked below the two directly responsive nodes. Overall, most of the relevant material is placed near the top, but the interposed off-topic node keeps the score just short of perfect.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the retrieval context fully covers the expected output: node 3 in retrieval context states assumption (A1) that the adjacency matrix A is irreducible with zero diagonal entries and notes this is equivalent to a connected network without self-loops, matching the expected output exactly, with node 1 reinforcing the same assumption. Great retrieval!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-013</td>
+              <td class="cat-cell">numerical_reasoning</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.80</td><td class="score good">1.00</td><td class="score good">0.95</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>What pooled accuracy did the Opus reader achieve across the 2,270 questions?</p></div>
+            <div><h4>Expected answer</h4><p>68.4%, with a patient-level bootstrap 95% confidence interval of 65.7–71.0%.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">The Opus reader reached a pooled accuracy of **68.4%** on the 2,270 questions, with a patient-level bootstrap 95% confidence interval of 65.7–71.0% [1].
+
+For comparison on the same questions, the Opus blind runs scored 60.9% (grouped) and 59.0% (isolated), and the CT-CHAT baseline 49.7% [1]. The reader&#x27;s advantage over the text-only blind run was +7.4 points (95% CI 5.6–9.3), significant by McNemar&#x27;s exact test at $p = 6 \times 10^{-16}$ [1], and it held up under each individual juror (66.9% Sonnet, 67.4% Haiku, 71.7% Qwen for the reader) [1].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 13:c:13</p>
+              <p><strong>Retrieved IDs:</strong> 13:c:13, 13:c:12, 13:c:9, 13:c:15, 13:c:5, 13:c:36, 13:c:14, 13:c:10, 13:c:24, 13:c:35</p>
+              <p><strong>Relevant after Jev:</strong> 13:c:13, 13:c:12, 13:c:9, 13:c:5, 13:c:36, 13:c:14, 13:c:35</p>
+              <p><strong>Cited ID:</strong> 13:c:13</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.80):</strong> The response states the pooled accuracy as 68.4% with a patient-level bootstrap 95% CI of 65.7–71.0%, matching the expected output exactly on both the headline figure and the interval, and it correctly ties this to the 2,270 questions from the input. The added material (Opus blind runs at 60.9%/59.0%, CT-CHAT baseline 49.7%, +7.4 point advantage with CI 5.6–9.3, McNemar p = 6×10⁻¹⁶, and per-juror accuracies) goes well beyond what was asked and cannot be verified against the expected output, so it introduces some risk of unsupported detail, though nothing in it contradicts the given information. Core answer is substantively equivalent and accurate.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output is fully faithful to the retrieval context, with no contradictions found. Every claim it makes is well-supported by the source material, and it presents the information accurately and clearly. Great work — this is exactly the kind of grounded, context-driven response to aim for!</p><p><strong>Ctx precision (0.95):</strong> The score is 0.95 because the ranking is nearly ideal: the first node in the retrieval contexts is the strongest match, since Table 1 directly gives &#x27;Pooled accuracy on 2,270 questions (%)... Opus reader... Pooled 68.4 (65.7–71.0)&#x27;, and the immediately following nodes continue to be on point, with the Statistics section confirming &#x27;patient-level bootstrap 95% CIs (10,000 resamples)&#x27; and Figure 2 corroborating &#x27;Pooled (n = 2,270)... 68.4&#x27;. The only reason it is not a perfect 1.0 is that a few irrelevant nodes are interleaved among the relevant ones rather than pushed to the bottom: the fourth node covers only question-type breakdowns (&#x27;Yes/no questions are a quarter of the set (584 of 2,270). Opus blind (grouped) gets 92.6% of them right&#x27;), the sixth node gives per-category accuracy from Table 4 (&#x27;Laterality 1,623 64.9&#x27;, &#x27;Yes/no 584 91.6&#x27;), the seventh node reports paired gains (&#x27;Opus reader −CT-CHAT +18.6 (16.3 to 20.9)&#x27;), and the eighth node describes the jury setup (&#x27;three jurors: Claude Sonnet 5.5, Claude Haiku 5.5 and a locally run Qwen3-8B&#x27;) with no accuracy value at all. These should have ranked below the Figure 1 caption node, which explicitly states &#x27;Accuracy, 2,270 Q... Opus reader 68.4%&#x27;. The tail of the list is well ordered, however, with the Limitations note (&#x27;Two Opus reader runs differ by 1.4–3.4 points&#x27;) and Figure 6 on disagreement reasons (&#x27;Suggested reasons for the 443 questions...&#x27;) correctly placed last, which keeps the score very high.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the entire expected output is fully grounded in the retrieved material: node 1 (Table 1) directly reports the pooled 68.4% with patient-level bootstrap 95% CI of 65.7–71.0%, and nodes 2 and 3 corroborate both the pooled accuracy value and the patient-level bootstrap CI methodology. Nothing in the expected output is left unsupported — clean, complete retrieval!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-014</td>
+              <td class="cat-cell">numerical_reasoning</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.80</td><td class="score good">1.00</td><td class="score good">0.71</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>How much does METAL reduce total time spent (TTS) in the reported traffic-management results?</p></div>
+            <div><h4>Expected answer</h4><p>METAL reduces overall TTS by 31.6%.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">METALINE reduces total time spent by **31.6 %** relative to the uncontrolled baseline — from 920.8 veh h down to 630.2 veh h in the METANET simulations of Scenario 2 [1].
+
+For comparison, ALINEA achieves a 19.4 % reduction (920.8 → 742.5 veh h) [1]. The gain comes from keeping mainline densities closer to the critical density for maximum throughput: maximum mainline density falls from 165.1 to about 38 veh/km/lane and mean speed rises from 20.8 to roughly 75 km/h, while vehicle hours travelled on the motorway drop from 799.9 to about 222 veh h — a reduction large enough to outweigh the increase in time spent in virtual queues (120.9 → 408.0 veh h) [3]. METALINE&#x27;s coordination also meters on-ramp 2 earlier, clearing the last on-ramp queue about 10 min sooner than the uncoordinated case [2].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 33:c:74</p>
+              <p><strong>Retrieved IDs:</strong> 33:c:65, 33:c:3, 33:c:73, 33:c:70, 33:c:66, 33:c:71, 33:c:75, 33:c:67, 33:c:74, 33:c:82</p>
+              <p><strong>Relevant after Jev:</strong> 33:c:73, 33:c:75, 33:c:74</p>
+              <p><strong>Cited ID:</strong> 33:c:74</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.80):</strong> The response delivers the single required fact from the Expected Output: a 31.6% reduction in total time spent, and it correctly frames it as relative to the uncontrolled baseline, with a consistent supporting figure (920.8 → 630.2 veh h). The naming difference (&#x27;METALINE&#x27; vs &#x27;METAL&#x27;) is immaterial. Deductions come from the substantial unsupported additions not present in the Expected Output — the ALINEA 19.4% comparison, the density/speed/VHT figures (e.g., 165.1 → ~38 veh/km/lane, 20.8 → ~75 km/h, 799.9 → ~222 veh h), and the claim about clearing the on-ramp queue ~10 min sooner — which are unverifiable against the source and some of which (e.g., the density values) look implausible, plus the verbose framing for a simple quantitative question.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output is fully faithful to the retrieval context, with no contradictions found — every claim it makes is directly supported by the provided source material. Great work maintaining this level of accuracy!</p><p><strong>Ctx precision (0.71):</strong> The score is 0.71 because the retrieval does surface the decisive evidence reasonably early — the first node usefully frames the metric (&#x27;the different variants are evaluated in terms of the total time spent (TTS) by all vehicles in the network&#x27;), the third node contains Table 1 with &#x27;METALINE 630.2 −31.6 ... 222.2 408.0&#x27;, and the seventh node adds the supporting quantification of &#x27;reducing the time spent in virtual queues from 520.8 to 408.0 veh h at a practically unchanged VHT&#x27;. However, precision is held back by several irrelevant nodes interleaved among them: the second node is only abstract/keyword boilerplate (&#x27;METALINE provided as reference implementations ... Keywords: Macroscopic Traffic Flow Models&#x27;) with no magnitude of any TTS reduction, the fifth node merely repeats the TTS formula and discusses Scenario 1 model comparison (&#x27;Fig. 3 reports the simulation results for Scenario 1 obtained with CTM and METANET&#x27;), the sixth node is the gain matrix &#x27;K_METALINE&#x27; and density/queue plots of Fig. 4 with no quantitative TTS change, the eighth node covers Scenario 1 &#x27;without ramp metering&#x27;, and the tenth node only qualitatively mentions &#x27;the effectiveness of ramp metering approaches such as ALINEA and METALINE in reducing travel times&#x27; without any percentage. Most damagingly, the node that states the answer outright — &#x27;lowering the overall TTS by 19.4 % for ALINEA and 31.6 % for METALINE&#x27; — is pushed down to the ninth position behind these four irrelevant nodes, so the single most on-point passage is not ranked near the top, keeping the score at 0.71 rather than higher.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the single sentence in the expected output is fully grounded in the retrieved material: node 3 (Table 1) reports a TTS change of −31.6 for METALINE, and node 9 explicitly states that overall TTS is lowered by 31.6% for METALINE, so nothing is left unsupported. Great coverage!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-015</td>
+              <td class="cat-cell">numerical_reasoning</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.90</td><td class="score good">1.00</td><td class="score bad">0.38</td><td class="score good">1.00</td>
+              <td class="score bad">✗</td>
+              <td class="score bad">0.00</td>
+              <td class="score bad">✗</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>How many compute tiles are used in the described accelerator architecture?</p></div>
+            <div><h4>Expected answer</h4><p>Four compute tiles are used.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Four. DeltaFlow&#x27;s compute tile block consists of four identical compute tiles, all dispatched from a single shared instruction queue that receives host instructions [1]. Each tile contains a 64 × 64 systolic compute fabric — logically partitioned into sixteen 16 × 16 subarrays with local control — plus an FP32 auxiliary unit, and the tiles share a banked scratchpad [1], [2].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 44:c:13</p>
+              <p><strong>Retrieved IDs:</strong> 365:c:11, 306:c:48, 306:c:45, 44:c:10, 44:c:14, 44:c:15, 306:c:20, 306:c:41, 306:c:35, 41:c:71</p>
+              <p><strong>Relevant after Jev:</strong> 44:c:10, 44:c:14, 44:c:15, 41:c:71</p>
+              <p><strong>Cited ID:</strong> 44:c:10</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.90):</strong> The core required fact — that the accelerator architecture uses four compute tiles — is stated explicitly and matches the Expected Output exactly. The response&#x27;s additional material (single shared instruction queue, 64 × 64 systolic fabric split into 16 × 16 subarrays, FP32 auxiliary unit, banked scratchpad, DeltaFlow naming) is extra detail rather than a contradiction, and Step 5 permits differing levels of detail, so no substantive factual discrepancy is present. The only minor reservation is that these elaborations are not verifiable from the supplied Input/Expected Output and could include unsupported specifics, which keeps it just short of a perfect score.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim, detail, and figure in the response is accurately grounded in the provided source material. Nicely done!</p><p><strong>Ctx precision (0.38):</strong> The score is 0.38 because the directly relevant material surfaces only late in the ranking. The first three nodes are irrelevant: the first merely lists a workflow stage where &#x27;architecture characterization, profiles the target accelerator: tile count and configuration&#x27; without ever stating the count; the second concerns &#x27;Figure 8 Illustration of tiled GeMM showing how single output matrix elements are computed&#x27;, i.e. data tiles of matrices; and the third covers execution order (&#x27;first computing A00B00 and A00B01&#x27;) and the UMA interface for the OMA — none of which indicate the number of compute tiles. Only at the fourth node does the answer appear, with &#x27;a shared instruction queue dispatches host instructions to four identical compute tiles&#x27;, followed by the figure listing &#x27;Compute Tiles \(\times4\)&#x27; and the DeltaFlow figure showing &#x27;ACC0 ... ACC3&#x27; and &#x27;Shared FP32 Lanes \((4\times16)\)&#x27;. Those three genuinely useful nodes earn a partial score, but they are dragged down by the earlier irrelevant nodes and by four further irrelevant ones that describe unrelated designs — the One MAC Accelerator &#x27;composed out of a single data memory, a data cache, a register file, and an execution unit&#x27;, ACADL vector registers with &#x27;16bit integer elements stored in 128bit wide vector registers&#x27;, the Γ[gœna] accelerator&#x27;s &#x27;a load/store unit, a compute unit, and a scratchpad&#x27; templates, and the &#x27;AMD Versal VEK280 evaluation board with the AIE-ML architecture, which contains 304 (8 rows, 38 columns) AIE tiles&#x27;. Placing these off-topic nodes ahead of, and after, the decisive answer keeps precision well below 1.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context: the 4th node states that DeltaFlow&#x27;s shared instruction queue dispatches host instructions to four identical compute tiles, and the 5th node&#x27;s figure label &#x27;Compute Tiles ×4&#x27; corroborates it. Great retrieval coverage!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-016</td>
+              <td class="cat-cell">numerical_reasoning</td>
+              <td><span class="badge bad">FAIL</span></td>
+              <td class="score bad">0.00</td><td class="score na">—</td><td class="score bad">0.00</td><td class="score bad">0.00</td>
+              <td class="score bad">✗</td>
+              <td class="score bad">0.00</td>
+              <td class="score bad">✗</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>How does SMC-U compare with the greedy G-U baseline in the reported error metric?</p></div>
+            <div><h4>Expected answer</h4><p>SMC-U&#x27;s error is 20.6% lower than G-U&#x27;s; the reported ratio is 0.794.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">I couldn&#x27;t find any relevant passage in the indexed documents. Rephrase the question or index more documents.</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 59:c:29</p>
+              <p><strong>Retrieved IDs:</strong> 327:c:16, 242:c:76, 88:c:134, 154:c:20, 153:c:19, 25:c:48, 25:c:26, 242:c:81, 343:c:105, 327:c:38</p>
+              <p><strong>Relevant after Jev:</strong> —</p>
+              <p><strong>Cited ID:</strong> —</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> False</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.00):</strong> The response provides no substantive answer, stating that no relevant passage was found, whereas the Expected Output requires two specific facts: that SMC-U&#x27;s error is 20.6% lower than G-U&#x27;s and that the reported ratio is 0.794. Both essential claims are entirely omitted, and nothing contradicts or paraphrases the ground truth, so the answer fails the comparison in step 3 and is judged incorrect.</p><p><strong>Faithfulness (—):</strong> no relevant context passed to generation</p><p><strong>Ctx precision (0.00):</strong> The score is 0.00 because none of the retrieved nodes address the comparison between SMC-U and the greedy G-U baseline. Every node in the retrieval contexts is irrelevant: the first node only covers the &#x27;Scheduled Sampling Method (SSM) [42]&#x27; and a loss &#x27;co-considering the node- and element-level errors&#x27;; the second and eighth nodes are corrupted base64/LaTeX garbage with no readable text; the third is a figure caption for a &#x27;Finite-SNR reaction-form ablation&#x27; reporting &#x27;Final NRMSE (dB)&#x27;; the fourth is a bibliography on AUC optimization and ROC curves; the fifth discusses &#x27;Sample selection strategies of Co-teaching, Co-teaching+, and Co-Correcting&#x27;; the sixth covers &#x27;noise levels ... on 50-node ER networks&#x27;; the seventh reports &#x27;Relative Frobenius errors for the private layer W (red) and the expressed layer M (blue)&#x27;; the ninth is a NeurIPS LLM-use statement; and the tenth notes that &#x27;The NELO algorithm is inspired by the SSM&#x27;. Since no relevant node exists to be ranked above these irrelevant ones, precision cannot be anything but zero.</p><p><strong>Ctx recall (0.00):</strong> The score is 0.00 because the single sentence in the expected output (&#x27;SMC-U&#x27;s error is 20.6% lower than G-U&#x27;s; the reported ratio is 0.794&#x27;) finds no grounding in any of the nodes in retrieval context: none mention SMC-U, G-U, a 20.6% error reduction, or a 0.794 ratio, instead covering unrelated material such as the Scheduled Sampling Method (SSM) in NELO, co-teaching sample selection, AUC maximization, and finite-SNR reaction-form ablations. With zero overlap between the expected output and the retrieved nodes, recall is entirely absent.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-017</td>
+              <td class="cat-cell">paraphrased_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.90</td><td class="score good">0.86</td><td class="score good">0.83</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>In the reference list on retinal OCT, which publication is cited as entry [12]?</p></div>
+            <div><h4>Expected answer</h4><p>R. Zeghlache et al., “Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge” (2025).</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Entry [12] is: R. Zeghlache et al., &quot;Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge,&quot; arXiv:2506.02976v3, 2025, doi: 10.48550/arXiv.2506.02976 [1].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 19:c:83</p>
+              <p><strong>Retrieved IDs:</strong> 19:c:83, 19:c:85, 19:c:82, 19:c:86, 19:c:87, 19:c:0, 19:c:16, 19:c:84, 19:c:15, 19:c:42</p>
+              <p><strong>Relevant after Jev:</strong> 19:c:83, 19:c:82</p>
+              <p><strong>Cited ID:</strong> 19:c:83</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.90):</strong> The response identifies entry [12] as the R. Zeghlache et al. paper, &quot;Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge&quot; (2025), which matches the expected citation&#x27;s authors, title, and year. It adds non-contradictory supporting detail (arXiv identifier 2506.02976v3 and its DOI) that is consistent with the 2025 preprint, so coverage and accuracy align with the reference baseline. The only minor flaw is a stray trailing &quot;[1]&quot; marker that adds slight noise without affecting factual correctness.</p><p><strong>Faithfulness (0.86):</strong> The score is 0.86 because the output is largely faithful to the retrieval context, but it misattributes a citation: the work by R. Zeghlache et al. is presented as reference [1] when the context lists it as reference [12]. This citation numbering error is a minor inaccuracy that slightly lowers the faithfulness score.</p><p><strong>Ctx precision (0.83):</strong> The score is 0.83 because the retrieval is largely well-ordered but not perfect. The first node in the retrieval contexts is highly relevant, as it directly contains the answer: &#x27;[12] R. Zeghlache et al., “Deep learning for retinal degeneration as-sessment: A comprehensive analysis of the MARIO challenge,” arXiv:2506.02976v3, 2025&#x27;, which matches the expected output exactly, and the second relevant node also explicitly lists entry [12], so the needed evidence surfaces very early. However, the score is held below 1.0 because an irrelevant node sits between them: the second node only covers other entries, e.g. &#x27;[18] G. Quellec and R. Zeghlache, “MARIO: Monitoring age-related macular degeneration progression...&#x27; and entries [19]–[21], and thus cannot identify the cited publication. The remaining nodes are also irrelevant and should be ranked lower, since they cover entries [21]–[24] such as &#x27;3DTINC&#x27; and &#x27;Patch progression masked autoencoder&#x27;, entries [24]–[26] (e.g., &#x27;Automatic detection and prediction of nAMD activity change in retinal OCT&#x27;), the paper&#x27;s title and abstract with no reference list entries at all, body text citing only &#x27;[9], [10]&#x27;, &#x27;[11]&#x27;, &#x27;[20]&#x27;, &#x27;[21]&#x27; and &#x27;[22]&#x27;, a figure caption about intervisit image differences, &#x27;TABLE I SAMPLE COUNTS IN THE RETAINED THREE-CLASS MARIO SUBSET&#x27;, and entries [15]–[18] that stop before entry [12]. Overall, strong early placement of the answer keeps the score high, with only one misplaced irrelevant node preventing a perfect result.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the retrieval context fully covers the expected output: node(s) in retrieval context (specifically the 1st and 3rd nodes) contain reference [12], &#x27;R. Zeghlache et al., &quot;Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge,&quot; arXiv:2506.02976v3, 2025&#x27;, which matches sentence 1 exactly. Great job!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-018</td>
+              <td class="cat-cell">paraphrased_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.99</td><td class="score good">1.00</td><td class="score good">0.94</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Which three population groups are identified in the giant-AI-swarm intervention model?</p></div>
+            <div><h4>Expected answer</h4><p>One cooperating platform and two non-cooperating platforms.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">The model uses three equal populations: one **cooperating platform** (in the analytical treatment, all cooperating platforms grouped together into a single population) and **two non-cooperating platforms**, each treated as its own population [2], [6], [8].
+
+Details of how these groups are defined:
+
+- Each bad-actor community hosts one AI agent, and agents are assigned to a population according to the platform they are on; &quot;within-platform&quot; and &quot;between-platform&quot; connections refer to the platforms hosting the two agents [5].
+- In the analytical result, the cooperating platforms are combined into one population, and the $D$ non-cooperating platforms are taken to have equal populations, with $q$ being the cooperating platforms&#x27; combined population divided by the population of one non-cooperating platform [8]. The simulations use $q = 1$, $D = 2$ [1], [4].
+- Connection rates: $f$ is the rate within a platform and $\varepsilon$ the rate to each other platform [2]; in the three-population setup with cooperating platforms combined, $\varepsilon = 2f$ [1], [4].
+
+The key point is that even if the cooperating platform is fully shut down, the links between the non-cooperating platforms can still sustain giant AI swarm formation [2], [3], [8].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 28:c:77</p>
+              <p><strong>Retrieved IDs:</strong> 28:c:45, 28:c:77, 28:c:78, 28:c:44, 28:c:9, 28:c:76, 28:c:79, 28:c:10, 28:c:63, 28:c:15</p>
+              <p><strong>Relevant after Jev:</strong> 28:c:45, 28:c:77, 28:c:78, 28:c:44, 28:c:9, 28:c:76, 28:c:79, 28:c:10</p>
+              <p><strong>Cited ID:</strong> 28:c:77</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.99):</strong> The response directly identifies the three populations as one cooperating platform and two non-cooperating platforms, matching the expected answer exactly. It adds supporting detail (grouping cooperating platforms into a single population, q and D parameters, connection rates f and ε) that is consistent with and non-contradictory to the reference, and the added note about swarm persistence does not conflict with the expected facts. No essential claim is missing or wrong, though the extra material makes the answer more verbose than necessary.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output aligns perfectly with the retrieval context — no contradictions were found, and every claim made is fully supported by the provided source material. Nicely done!</p><p><strong>Ctx precision (0.94):</strong> The score is 0.94 because the retrieval is nearly well-ordered: the top four nodes all directly support the answer, e.g. the second node &#x27;directly states the answer: Three equal populations: one cooperating platform and two non-cooperating&#x27;, and the fourth &#x27;explicitly says Three equal populations: cooperating platforms combined; D = 2 non-cooperating platforms&#x27;. However, the ranking is not perfect since irrelevant nodes are interleaved among the relevant ones: the fifth node only says agents are treated &#x27;based on each platform as a separate population, or ‘species’&#x27; without identifying the three specific groups, the ninth node &#x27;only discusses intervention timing and thresholds&#x27; such as &#x27;Figure 3(b) compares intervention time with the original and post-shutdown thresholds&#x27;, and the tenth node &#x27;concerns a different application, With one species per (trading) platform (11 in all)&#x27;. These three off-topic nodes should have been ranked below the relevant nodes that confirm the three population groups, which keeps the score just short of the maximum.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the retrieval context nails it: node 2 in retrieval context states outright &#x27;one cooperating platform and two non-cooperating platforms,&#x27; with nodes 4, 5, and 7 reinforcing the same three-population setup and D = 2. Every part of the expected output is covered cleanly—nice work.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-019</td>
+              <td class="cat-cell">paraphrased_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">1.00</td><td class="score good">1.00</td><td class="score warn">0.62</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>For N = 100 and p = 2, what figure is given for the normalized instability in both the square lattice and the ring lattice?</p></div>
+            <div><h4>Expected answer</h4><p>Both reach the numerical floor: 6.6 × 10⁻¹⁸ for the square lattice and 4.5 × 10⁻¹⁸ for the ring lattice.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Both lattices sit at the numerical floor of the relaxation: the square lattice gives $I = 6.6\times10^{-18}$ and the ring lattice $I = 4.5\times10^{-18}$ [2]. For comparison, an Erdős–Rényi network with the same $N$ and $E$ as the ring yields $I = 0.126$ [2].
+
+Note that this floor is set by the stopping tolerances of the double-precision relaxation — further Newton refinement can push it down to $10^{-27}$–$10^{-30}$ in the lattices, while the census coordinates themselves are stored in single precision (floor $10^{-15}$–$10^{-14}$) [3].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 29:c:9</p>
+              <p><strong>Retrieved IDs:</strong> 29:c:167, 29:c:10, 29:c:9, 29:c:83, 29:c:88, 29:c:85, 29:c:103, 29:c:106, 29:c:11, 29:c:166</p>
+              <p><strong>Relevant after Jev:</strong> 29:c:10, 29:c:9, 29:c:88, 29:c:85, 29:c:106, 29:c:11</p>
+              <p><strong>Cited ID:</strong> 29:c:9</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (1.00):</strong> The response directly answers the question for N = 100 and p = 2 by reporting the numerical-floor values for both lattice types, matching the expected figures exactly: 6.6 × 10⁻¹⁸ for the square lattice and 4.5 × 10⁻¹⁸ for the ring lattice. It also correctly conveys the shared conclusion that both lattices reach the numerical floor of the relaxation. The additional material (the Erdős–Rényi comparison value of 0.126 and the discussion of double- versus single-precision tolerances) is supplementary and does not contradict the expected facts, so per the evaluation criteria these extra details are acceptable rather than penalizable.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output is fully faithful to the retrieval context — every claim it makes is directly supported by the provided sources, with no contradictions, unsupported additions, or misrepresentations. Nicely done!</p><p><strong>Ctx precision (0.62):</strong> The score is 0.62 because the retrieval is a mix of useful and off-target nodes, with the most important evidence not at the top. The first node is irrelevant, discussing empirical non-road networks and the normalized trajectory &#x27;m(p) = ¯Ireal(p)/ ¯Ireal(2)&#x27; while noting &#x27;no empirical non-road network reaches the floor for p ≤4&#x27;, which says nothing about the N = 100, p = 2 square or ring lattice values; the fourth node is likewise irrelevant, being a table of empirical network statistics such as &#x27;Chilean grid (no tap) 280 0.26 0.19‡ 0.51&#x27; with no lattice floor information; the seventh node is irrelevant as it covers the automorphism-driven rebound for &#x27;d = 3, N = 125 and d = 4, N = 81&#x27; lattices; and the tenth node repeats the 63 non-road networks discussion with no mention of the square or ring lattice floor values. These irrelevant nodes should be ranked below the relevant ones, since the direct source stating &#x27;At N = 100 and p = 2, the square and ring lattices reach the numerical floor of the relaxation (I = 6.6 × 10−18 and 4.5×10−18, respectively)&#x27; appears only third, and other supporting nodes such as the FIG. 1 caption on &#x27;Open hypercubic lattices of dimension d = 2 (circles; N = 100, 400, 900)&#x27;, the FIG. S4 caption noting &#x27;The two lattices reach the numerical floor of the relaxation (rij ∼10−17)&#x27;, Table S4&#x27;s &#x27;At p = d the NEI is below 3 × 10−17 for every size&#x27;, and the statement that &#x27;the torus first reaches the floor at p = 4, the ring at p = 2&#x27; are scattered further down. The score is held above zero because a majority of the nodes are genuinely relevant and corroborate the answer, but the interleaved irrelevant nodes and the late placement of the decisive passage keep precision from being higher.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because the single sentence in the expected output is fully covered by node 3 in retrieval context, which states that at N = 100 and p = 2 the square and ring lattices reach the numerical floor of 6.6 × 10⁻¹⁸ and 4.5 × 10⁻¹⁸ respectively — a perfect match, nicely done!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-020</td>
+              <td class="cat-cell">paraphrased_lookup</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.84</td><td class="score good">1.00</td><td class="score good">0.83</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score bad">✗</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>What percentage reductions in LUT usage does the suggested encoder achieve when compared against SelConst-FFT?</p></div>
+            <div><h4>Expected answer</h4><p>It reduces LUT utilization by 18.83% at P = 32 and 33.42% at P = 64.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">For the **encoder**, the proposed design cuts LUT utilization relative to SelConst‑FFT by **18.83% at P = 32** and **33.42% at P = 64** [1], [2]. The larger saving at P = 64 comes from sharing a single MRMT unit as the number of parallel kernels grows, whereas SelConst‑FFT replicates the coefficient‑processing logic in every kernel [2].
+
+For the related **syndrome‑computation circuit**, the corresponding reductions versus SelConst‑FFT are **26.44% at P = 32** and **34.85% at P = 64**, with FF counts close to those of GenMul‑FFT, SelConst‑FFT and RM [4].
+
+More broadly, across the FFT‑based and matrix‑decomposition‑based encoders compared at the same parallelism (P = 32 and P = 64), the proposed FPGA encoders reduce post‑route LUT utilization by **15.21%–40.41%** [3].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 45:c:59</p>
+              <p><strong>Retrieved IDs:</strong> 45:c:58, 45:c:69, 45:c:59, 45:c:64, 45:c:10, 45:c:65, 45:c:63, 45:c:66, 45:c:68, 45:c:8</p>
+              <p><strong>Relevant after Jev:</strong> 45:c:58, 45:c:59, 45:c:10, 45:c:63</p>
+              <p><strong>Cited ID:</strong> 45:c:58</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.84):</strong> The response correctly reports the two ground-truth figures — 18.83% LUT reduction at P = 32 and 33.42% at P = 64 for the encoder versus SelConst-FFT — matching the Expected Output exactly, and it correctly attributes them to the encoder rather than another block. It also adds supplementary material (syndrome-circuit reductions of 26.44%/34.85% and a broader 15.21%–40.41% range across compared encoders) that goes beyond the expected facts; this does not contradict the ground truth but introduces claims not verifiable from the Expected Output and slightly dilutes the direct answer to the question. The mechanistic explanation about MRMT sharing is plausible framing rather than a factual conflict.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output aligns perfectly with the retrieval context — every claim it makes is fully supported by the provided sources, with no contradictions or unsupported additions detected. Nicely done!</p><p><strong>Ctx precision (0.83):</strong> The score is 0.83 because the retrieval ordering is mostly good but not perfect. The first node in the retrieval contexts is highly relevant, as it directly states the answer: &#x27;Relative to SelConst-FFT, LUT utilization is reduced by 18.83% at P = 32 and 33.42% at P = 64.&#x27; However, the second node is irrelevant, since it &#x27;only reports ASIC metrics versus SelConst-FFT (&quot;it uses 43.46% less cell area and has 47.02% lower estimated power&quot;), not LUT utilization reductions,&#x27; which pushes the second relevant node down to the third position. That third node is also strongly relevant, containing &#x27;the exact figures and their explanation: &quot;by 18.83% at P = 32 and 33.42% at P = 64...&quot;&#x27;, so the key evidence is still surfaced early. The remaining nodes are all irrelevant and should rank below these two, e.g. the fourth node whose &#x27;percentages given are for ASIC metrics, e.g. &quot;cell area and estimated total power are reduced by 26.67% and 19.36% at P = 32&quot;&#x27;, the fifth node giving only an aggregate range (&#x27;reduce post-route lookup table (LUT) utilization by 15.21%–40.41%&#x27;) without isolating the SelConst-FFT comparison, the sixth node where &#x27;Table III reports &quot;Cell area&quot;, &quot;WNS&quot;, &quot;WHS&quot;, and &quot;Estimated total power&quot;&#x27;, the seventh node whose figures (&#x27;26.44% at P = 32 and 34.85% at P = 64&#x27;) belong to a different syndrome circuit, the eighth node on ASIC area/power growth, the ninth node comparing against RecursivePerKernel rather than SelConst-FFT, and the tenth node that is merely background on the baseline. Because one irrelevant node interrupts the top of the ranking, precision falls just short of a perfect score.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because node(s) in retrieval context directly and fully cover the expected output, with the 1st node stating the exact LUT utilization reductions of 18.83% at P = 32 and 33.42% at P = 64 — a perfect match, nicely done!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-022</td>
+              <td class="cat-cell">multi_chunk_synthesis</td>
+              <td><span class="badge bad">FAIL</span></td>
+              <td class="score bad">0.30</td><td class="score good">1.00</td><td class="score good">0.82</td><td class="score warn">0.67</td>
+              <td class="score good">✓</td>
+              <td class="score warn">0.50</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>When (30) holds with equality, how is the data-dependent term for device k in (P4) written, and how does its behavior with respect to D_k^(t+1) guide the scheduler&#x27;s sample collection?</p></div>
+            <div><h4>Expected answer</h4><p>When (30) holds with equality, the data-dependent term for device k in (P4) can be written as D_k^(t+1)[(δ_k^(t+1))^2 − λ]. For fixed λ and local class proportions, this term is strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 &lt; λ and nondecreasing otherwise. This motivates the scheduler to collect additional samples at devices with more balanced class distributions, so that their local updates receive larger weight in the next round of aggregation.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">The passages do not contain equation (30) or its equality case, so I can&#x27;t reproduce that specific form. What they do establish is the behavior of the data-dependent term itself:
+
+**Behavior of the term.** For fixed λ and fixed local class proportions, the data-dependent term for device k is strictly decreasing in $D_k^{(t+1)}$ when $(\delta_k^{(t+1)})^2 &lt; \lambda$, and nondecreasing otherwise [1].
+
+**How this guides the scheduler.** Because the term decreases with dataset size only while the squared label-distribution deviation stays below λ, the scheduler is motivated to collect additional samples at devices whose class distributions are more balanced — those devices then receive larger weight in the next round of aggregation [1].
+
+**Supporting definitions.** The deviation $\delta_k$ is measured against a uniform reference distribution $\bar{p} = \frac{1}{J}\mathbf{1}$, so a local distribution close to uniform means the device is nearly class-balanced, while a large deviation signals a highly label-skewed, non-IID local dataset [3]. The label proportions themselves evolve as
+
+$$p_{k,j}^{(t)} = \frac{D_{k,j}^{(t)}}{D_k^{(t)}} = \frac{D_{k,j}^{(t-1)} + a_{k,j}^{(t-1)}\rho_k T_s^{(t-1)}}{\sum_{j=1}^{J}\left(D_{k,j}^{(t-1)} + a_{k,j}^{(t-1)}\rho_k T_s^{(t-1)}\right)}, \quad \forall j \in \mathcal{J} \qquad(13)$$
+
+with the cumulative dataset size $D_k^{(t+1)} = D_k^{(t)} + \sum_{j=1}^{J} a_{k,j}^{(t)}\rho_k T_{s,k}$ [4].
+
+The per-round objective that the scheduler minimizes is
+
+$$\Theta^{(t)} \triangleq \sum_{k=1}^{K} D_k^{(t+1)}\left(\delta_k^{(t+1)}\right)^2 + \frac{K\sigma^2}{g_{\max}^2}D^{(t+1)} \qquad(27)$$
+
+obtained by setting a common mini-batch size $b_k = b$ and dropping coefficients independent of the sensing variables [2]. In the limiting case, $\delta_\infty = 2(1 - n/J)$ for a static schedule where every device senses $n$ classes, so $H_\infty = [2(1-n/J)]^2$, which vanishes only when $n = J$ [2].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 95:c:49, 95:c:50</p>
+              <p><strong>Retrieved IDs:</strong> 95:c:50, 95:c:42, 95:c:41, 95:c:54, 95:c:60, 95:c:31, 95:c:20, 95:c:71, 95:c:59, 95:c:1</p>
+              <p><strong>Relevant after Jev:</strong> 95:c:50, 95:c:42, 95:c:31, 95:c:20</p>
+              <p><strong>Cited ID:</strong> 95:c:50</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.30):</strong> The response captures two of the three core assertions from the reference: the monotonicity condition (strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 &lt; λ, nondecreasing otherwise) and the scheduling implication (collect more samples at devices with more balanced class distributions so they get greater weight in aggregation). However, it explicitly declines to provide the central requested item — the explicit form of the data-dependent term as D_k^(t+1)[(δ_k^(t+1))^2 − λ] — which is the primary fact the question asks for (&#x27;how is the term written&#x27;). This omission of an essential fact, plus padding with unrelated material (Eq. (13) label-proportion dynamics, Eq. (27) objective, δ_∞ = 2(1−n/J)) that neither appears in nor supports the expected answer, leaves the response only partially aligned.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim made is directly supported by the provided sources with no unsupported additions, misstatements, or omissions. Nicely done!</p><p><strong>Ctx precision (0.82):</strong> The score is 0.82 because the retrieval is largely well-ordered at the top but still diluted by irrelevant nodes lower down. The single most on-point node is ranked first, containing the exact answer: &#x27;For ﬁxed λ and local class proportions, this term is strictly decreasing in D(t+1)_k when (δ(t+1)_k)2 &lt; λ and nondecreasing otherwise. This motivates the scheduler to collect additional samples at devices with more balanced class distributions...&#x27; The second-ranked node is also relevant, giving the per-round objective &#x27;Θ(t) ≜ Σ_k D(t+1)_k/D(t+1) [(δ(t+1)_k)2] + Kσ2/g2maxD(t+1)&#x27; that underlies the data-dependent term. However, ranking degrades immediately after: the third node is garbled figure-caption/encoding noise (&#x27;Fig. 2. Local label distribution pk,j of each device after the last round under the four schedulers on FMNIST&#x27;) that contributes nothing to the algebraic form, and the fourth node only reports simulation observations such as &#x27;With HASP, every device holds all J classes in nearly equal shares&#x27; rather than the monotonicity in D_k^(t+1). Useful supporting nodes — the definition &#x27;p(t)_k,j = D(t)_k,j / D(t)_k ... denotes the proportion of class-j samples at device k&#x27; and the cumulative dataset size &#x27;D(t+1)_k = D(t)_k + ∆D(t)_k&#x27; — do not appear until ranks 5 and 6, so relevant material is interleaved with irrelevant nodes. The tail is dominated by unhelpful content: the conclusion/future-work and start of the Theorem 1 proof, the list of baselines such as &#x27;the objective replaced by P_k D(t+1)_k&#x27;, abstract-level text about the bound that &#x27;depends explicitly on the data-weighted EMD across devices&#x27;, and contribution statements about &#x27;penalty-based successive convex approximation (SCA) algorithm combined with Dinkelbach’s method&#x27;. Because the top-ranked nodes are relevant but several irrelevant nodes are inserted between them, the score falls short of perfect precision.</p><p><strong>Ctx recall (0.67):</strong> The score is 0.67 because the 2nd and 3rd sentences of the expected output are directly supported by node 1 in retrieval context, which states that for fixed λ and local class proportions the term is strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 &lt; λ and nondecreasing otherwise, and that this motivates the scheduler to collect additional samples at devices with more balanced class distributions so their local updates receive larger weight in the next aggregation round. However, the 1st sentence is unsupported: no node in retrieval context references condition (30) holding with equality, (P4), or the explicit form of the data-dependent term D_k^(t+1)[(δ_k^(t+1))^2 − λ], since node 1 begins mid-argument and node 2 only presents the per-round objective Θ(t) in (27). Thus roughly two-thirds of the expected output is attributable to the retrieved nodes.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-023</td>
+              <td class="cat-cell">multi_chunk_synthesis</td>
+              <td><span class="badge good">PASS</span></td>
+              <td class="score good">0.88</td><td class="score good">1.00</td><td class="score good">0.79</td><td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="score good">1.00</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>In the topolectrical realization of the non-Hermitian commuting-spin Rashba model, how many sublattice nodes per unit cell does the reduced circuit actually contain (compared with the full CSR model), and what feature of the eigenstates of the circuit Laplacian built from the measured impedance matrix confirms the expected behavior?</p></div>
+            <div><h4>Expected answer</h4><p>The reduced circuit contains only two sublattice nodes per unit cell — the top two nodes A and B — whereas the full commuting-spin Rashba model has four sublattice nodes (A, B, C, and D) per unit cell. The eigenstates of the circuit Laplacian constructed from the measured impedance matrix clearly show an abundance of corner localized states, as expected.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">The reduced circuit uses **two sublattice nodes per unit cell** (A and B), whereas the full commuting‑spin Rashba (CSR) model has **four sublattice nodes per unit cell** (A, B, C, D); the reduction keeps only the two top nodes and represents the internal spin degrees of freedom as sublattice nodes in the circuit [1].
+
+The confirming feature is the **abundance of corner‑localized eigenstates**: the eigenstates of the circuit Laplacian constructed from the measured impedance matrix clearly highlight corner localization, as expected [4]. In the reconstructed eigenmode maps of the 32‑node circuit, 19 of the 32 modes peak in the upper‑left or lower‑right corner cell, alongside an edge‑localized mode and a most spatially extended mode [3]. The measured impedance matrix itself agrees well with theory [4].
+
+Some implementation details: the two‑node unit‑cell structure is realized with nearest‑neighbor couplings between adjacent unit cells built from resistors, capacitors and inductors [1][2], on a custom PCB with through‑hole components $R = 1470\ \Omega$ ($\pm 1\%$), $C = 22\ \mathrm{nF}$ ($\pm 1\%$), and $L = 47\ \mathrm{mH}$ ($\pm 5\%$) [5], while boundary shunt connections to ground generate the non‑Hermitian skin dynamics [4].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 65:c:23, 65:c:24</p>
+              <p><strong>Retrieved IDs:</strong> 65:c:23, 65:c:66, 65:c:29, 65:c:78, 65:c:83, 65:c:18, 65:c:24, 65:c:1, 65:c:8, 65:c:50</p>
+              <p><strong>Relevant after Jev:</strong> 65:c:23, 65:c:66, 65:c:29, 65:c:24, 65:c:50</p>
+              <p><strong>Cited ID:</strong> 65:c:23</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.88):</strong> The response captures both substantive facts required: the reduced circuit has only two sublattice nodes per unit cell (A and B) versus four (A, B, C, D) in the full commuting-spin Rashba model, and the eigenstates of the circuit Laplacian built from the measured impedance matrix show an abundance of corner-localized states, matching the expected answer. Wording differences (e.g., &#x27;top two nodes&#x27;, &#x27;corner-localized eigenstates&#x27;) are immaterial. The main shortcoming is the addition of numerous specifics not present in the expected output — a 32-node circuit with 19 corner-peaking modes, an edge mode, PCB component values (1470 Ω, 22 nF, 47 mH), and boundary shunt connections — which are unverifiable/unsupported embellishments, though they do not contradict the expected facts.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the output stays entirely faithful to the retrieval context — every claim it makes is directly supported by the provided information, with no contradictions, added details, or unsupported inferences. Nicely done!</p><p><strong>Ctx precision (0.79):</strong> The score is 0.79 because the ranking is largely but not fully correct. The top three nodes are strong: the first node is the Fig. 2 caption that directly answers the node-count question (&#x27;The full CSR model contains four sublattice nodes (A, B, C, and D) per unit cell, while the reduced model contains only the top two sublattice nodes (A and B) per unit cell&#x27;), the second corroborates the two-sublattice layout (&#x27;The red circles are sublattice A sites, while the black circles represent sublattice B sites&#x27;), and the third supplies eigenstate evidence (&#x27;Of the 32 modes, 19 peak in the upper-left or lower-right corner cell&#x27;). However, four irrelevant nodes are interleaved ahead of two more relevant ones: the fourth node only covers the impedance formula &#x27;Zab(ω) = (ea −eb)T G(ea −eb)&#x27; and the &#x27;GENERALIZED CSR MODEL&#x27; as a &#x27;programmable spatial demultiplexer&#x27;, the fifth describes the generalized model with &#x27;Ns = 6&#x27; and &#x27;six pairs of sublattice nodes, (A1, B1), . . . , (A6, B6)&#x27;, the sixth is generic background that &#x27;a tight-binding Hamiltonian is encoded in the circuit Laplacian J&#x27;, the seventh only discusses &#x27;spin–position locking&#x27; and &#x27;spin-resolved corner responses&#x27; abstractly, and the eighth merely notes that &#x27;different spin excitations are funneled to different corners of a finite lattice&#x27; — none of which give the node-count comparison or the eigenstate feature. Meanwhile the ninth and tenth nodes, which contain the precise second answer (&#x27;the eigenstates of the circuit Laplacian constructed from the measured impedance matrix, shown in Fig. 3(c), clearly highlight the abundance of corner localized states, as expected&#x27;) and the &#x27;two-node unit-cell structure&#x27;, are pushed below all of them, which caps the score below 1.0.</p><p><strong>Ctx recall (1.00):</strong> The score is 1.00 because every sentence in the expected output is fully grounded in the retrieved material: the 1st node in retrieval context directly confirms the contrast between the four sublattice nodes (A, B, C, D) of the full CSR model and the two (A, B) of the reduced model, while the 7th node (reinforced by the 3rd node&#x27;s count of corner-peaking modes) substantiates the abundance of corner localized states in the circuit Laplacian eigenstates. Nothing is left unsupported — excellent coverage!</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-024</td>
+              <td class="cat-cell">multi_chunk_synthesis</td>
+              <td><span class="badge bad">FAIL</span></td>
+              <td class="score bad">0.30</td><td class="score good">1.00</td><td class="score good">1.00</td><td class="score warn">0.50</td>
+              <td class="score good">✓</td>
+              <td class="score warn">0.50</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>One source history in the described setup contained three distinct corrective actions, and each source history was run once under the standard source prompt and frozen into the Simple Memory store as one summary per source. Under the difficulty scheme described, what level would such a history be assigned, and which procedure in Table 16 — implemented by which component and functions — covers acquiring/recording such experience traces?</p></div>
+            <div><h4>Expected answer</h4><p>Three corrective actions fall in the &#x27;middle&#x27; level (two or three actions; &#x27;low&#x27; is one action, &#x27;high&#x27; is four or more or nested checks). The recording/acquiring of such traces is the Acquire procedure, implemented by the daemon, with the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, and record_experience_evidence.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">**Level: &quot;middle.&quot;** Difficulty levels were assigned before the runs by the minimum number of distinct corrective actions in a reference solution — low for one action, middle for two or three, high for four or more or nested checks — so a history with three distinct corrective actions falls in the middle level, and source and target instances within a level are disjoint in both task identity and concrete surface form [1]. Each such source history was indeed run once under the standard source prompt and frozen into the Simple Memory store as one summary per source [1].
+
+**Table 16:** the retrieved passages do not include Table 16 or its procedure/component/function mapping, so I can&#x27;t answer that part.
+
+What the passages do establish about how such traces are acquired and recorded:
+
+- Candidate Experiences come from the source trajectory via **Algorithm 1**, which is the listed source of candidate Experiences [5].
+- Acquisition is triggered by the agent&#x27;s own check, and a candidate is then approved or rejected by the owner or an eligible evaluation; a candidate is stored but never retrieved by ordinary sessions, while an approved Experience is retrievable by its owner, and approval and rejection are final [3][5].
+- The stored record is an Experience $e = (\ell, \alpha, \epsilon, s)$: a lesson $\ell$ of at most 400 characters (2,000 for a fallback lesson), an applicability statement $\alpha$ of at most 200 characters, bounded evidence $\epsilon$, and a status $s \in \{\text{candidate, approved, rejected}\}$ [5].
+- Recording happens in the private store $M_{a,w}$ — the Experiences of actor $a$ in workspace $w$ — which changes only through Equation (1) [5].
+- Verifier observations $\iota$ (a `run_command` invocation plus whether it exited zero, hashed as the SHA-256 of its complete canonical arguments, so equal $\iota$ identifies a rerun of the same check) and edit observations (files reported as written by `apply_patch`) are the signals behind these records [5].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 101:c:141, 101:c:142</p>
+              <p><strong>Retrieved IDs:</strong> 101:c:141, 101:c:66, 101:c:49, 101:c:84, 101:c:50, 101:c:19, 101:c:150, 101:c:12, 101:c:67, 101:c:57</p>
+              <p><strong>Relevant after Jev:</strong> 101:c:141, 101:c:66, 101:c:49, 101:c:50, 101:c:19, 101:c:150</p>
+              <p><strong>Cited ID:</strong> 101:c:141</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.30):</strong> The response correctly and fully captures the first half of the reference answer: it assigns the &#x27;middle&#x27; level and accurately reproduces the difficulty scheme (low = one corrective action, middle = two or three, high = four or more or nested checks), consistent with the Input&#x27;s three distinct corrective actions, a single run under the standard source prompt, and freezing into the Simple Memory store as one summary per source. However, it fails entirely on the second half: it never names the Acquire procedure, the daemon as the implementing component, or the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, and record_experience_evidence from Table 16. Instead it explicitly declares Table 16 unavailable and substitutes unrelated material (Algorithm 1, the Experience tuple with character limits, the private store M_{a,w}, verifier/edit observations), which, while possibly grounded in other passages, does not convey the expected facts and does not answer the question asked. Roughly half the required content is delivered and half is missing, warranting partial credit only.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the actual output contains no contradictions with the retrieval context — every claim it makes is fully supported by the provided information, with no unsupported additions, misstatements, or distortions. Nicely done, faithful and accurate work!</p><p><strong>Ctx precision (1.00):</strong> The score is 1.00 because the single relevant node sits at the very top of the ranking: the first node in the retrieval contexts supplies exactly what the input asks for, noting instances &#x27;were assigned before the runs by the minimum number of distinct corrective actions in a reference solution: low, one action; middle, two or three; high, four or more, or nested checks&#x27; and that &#x27;Each source history was run once under the standard source prompt and frozen into the Simple Memory store, one summary per source&#x27;, which pins three corrective actions to &#x27;middle&#x27;. Every other node is irrelevant and correctly pushed below it, since they only cover router hit rates (&#x27;cleared its threshold on 320 of 432 target requests&#x27;), the lexical router (&#x27;token-overlap Jaccard similarity, threshold 0.28&#x27;), the notation glossary, batch ordering (&#x27;The three batches of twelve export tasks run in the orders ABC, BCA and CAB&#x27;), and effect-size results (&#x27;+10.6 and +12.0 pp&#x27;), none of which state the difficulty thresholds or the Table 16 Acquire procedure with its daemon and recording functions. Perfect ordering — nicely done!</p><p><strong>Ctx recall (0.50):</strong> The score is 0.50 because the first sentence is well grounded — node 1 in retrieval context explicitly defines the tiers (&#x27;low&#x27; = one action, &#x27;middle&#x27; = two or three, &#x27;high&#x27; = four or more or nested checks), confirming that three corrective actions fall in the &#x27;middle&#x27; level. However, the second sentence is entirely ungrounded: no node in retrieval context describes an &#x27;Acquire procedure&#x27; implemented by a daemon or names the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, or record_experience_evidence; node 6 only mentions a &#x27;Source of candidate Experiences (Algorithm 1)&#x27; and node 5 refers to acquisition &#x27;by Algorithm 1&#x27; without any of those details. With half the output supported, the recall lands at 0.50.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-025</td>
+              <td class="cat-cell">multi_chunk_synthesis</td>
+              <td><span class="badge bad">FAIL</span></td>
+              <td class="score bad">0.30</td><td class="score good">1.00</td><td class="score warn">0.68</td><td class="score warn">0.50</td>
+              <td class="score good">✓</td>
+              <td class="score warn">0.50</td>
+              <td class="score good">✓</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Both passages describe how systems must choose among competing resource trade-offs. According to the first passage, which measurements (combined with workload profiling) inform Celeritas&#x27;s heuristics for selecting kernel variants, and according to the second passage, which two limited budgets do sensing and model uploads compete for, and what is the resulting coupling?</p></div>
+            <div><h4>Expected answer</h4><p>Celeritas uses profiling and tuning microbenchmarks that measure integer instruction throughput, memory bandwidth, conversion costs, and the performance of Tensor Core formats and interfaces; combined with workload profiling, these measurements inform heuristics that select kernel variants according to architectural bottlenecks and properties. In the second passage, sensing and model uploads compete for the limited transmit power and bandwidth budgets — e.g., collecting samples from an underrepresented class may require a device to direct more power toward a distant target, and with less power available for the upload the device may need more bandwidth to transmit the model on time — so the sensing schedule is tightly coupled with beamforming and bandwidth allocation.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">**Measurements that drive Celeritas&#x27;s heuristics.** Celeritas characterizes the target GPU with profiling and tuning microbenchmarks that measure (i) integer instruction throughput, (ii) memory bandwidth, (iii) conversion costs, and (iv) the performance of Tensor Core formats and interfaces; combined with workload profiling, these measurements feed heuristics that pick kernel variants according to architectural bottlenecks and workload properties [2]. The IR it consumes exposes fused operations, their input/output shapes, RNS basis identifiers, and compile-time constants, which lets Celeritas identify shared access patterns, propagate value bounds, and exploit reuse within fused operations [2].
+
+**On the second part of your question:** the passages say nothing about sensing or model uploads, so I can&#x27;t answer that.
+
+**The trade-off the passages actually describe** is between compute instructions and memory traffic, and whether that trade-off pays off depends on the GPU&#x27;s hardware balance: Celeritas favors compute-centric implementations on HBM GPUs (reducing instructions even at the cost of extra memory traffic) and memory-centric implementations on non-HBM GPUs (spending extra instructions to cut traffic) [4]. The coupling arises because modular arithmetic places heavy demand on the integer (INT) pipeline while address and index calculations consume the same resources, so non-modular work such as address generation competes with modular arithmetic for integer execution resources, creating pipeline stalls that limit bandwidth utilization [3][4]. Shared access patterns let Celeritas amortize that address-generation cost, relieving integer-pipeline pressure and letting kernels exploit more bandwidth [3].</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> 40:c:30, 95:c:11</p>
+              <p><strong>Retrieved IDs:</strong> 40:c:9, 40:c:29, 40:c:30, 40:c:63, 40:c:7, 40:c:74, 40:c:1, 40:c:69, 40:c:31, 251:c:8</p>
+              <p><strong>Relevant after Jev:</strong> 40:c:9, 40:c:30, 40:c:7, 40:c:31</p>
+              <p><strong>Cited ID:</strong> 40:c:30</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> True</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p><strong>Correctness (0.30):</strong> The response accurately reproduces the first half of the reference standard: it identifies profiling and tuning microbenchmarks measuring integer instruction throughput, memory bandwidth, conversion costs, and Tensor Core format/interface performance, and correctly notes these combine with workload profiling to drive heuristics for kernel-variant selection based on architectural bottlenecks and workload properties. However, it fails entirely on the second required component, asserting that the passages say nothing about sensing or model uploads and refusing to answer, whereas the reference specifies that they compete for limited transmit power and bandwidth budgets (e.g., more power directed at a distant underrepresented-class target leaves less power for upload, requiring more bandwidth to transmit the model on time) and that sensing is therefore tightly coupled with beamforming and bandwidth allocation. The substituted discussion of compute-versus-memory-traffic trade-offs and integer-pipeline contention is off-target and does not supply the omitted facts, so a substantial portion of the expected content is missing.</p><p><strong>Faithfulness (1.00):</strong> The score is 1.00 because the response is fully faithful to the retrieval context, with no contradictions found. Every claim made aligns with the provided source material, and the answer stays grounded and accurate throughout. Great work!</p><p><strong>Ctx precision (0.68):</strong> The score is 0.68 because several relevant nodes are correctly placed and support the answer&#x27;s trade-off framing — the first node notes Celeritas &#x27;coordinates these choices through architecture- and shape-specific kernel variants,&#x27; the third node is the decisive source stating &#x27;Celeritas uses profiling and tuning microbenchmarks that measure integer instruction throughput, memory bandwidth, conversion costs... Combined with workload profiling, these measurements inform heuristics that select kernel variants,&#x27; and later nodes reinforce the trade-off framing (&#x27;FHE kernels admit multiple implementations that trade compute instructions against memory traffic&#x27;). However, precision suffers because irrelevant nodes are interleaved throughout: the second node is only a design-overview transition that &#x27;says nothing about the profiling measurements, microbenchmarks, or the trade-off budgets asked about,&#x27; the fourth is evaluation setup detail (&#x27;reduces aggregate BCONV time by 5%&#x27;), the sixth is &#x27;purely a benchmark table of end-to-end runtimes,&#x27; the eighth is measured bandwidth-utilization outcome data rather than heuristic descriptions, and the tenth is &#x27;a generic survey snippet... from an unrelated ACM Comput. Surv. article.&#x27; The most valuable node sits at rank 3 instead of rank 1, half the retrieved nodes contribute nothing, and none covers the second passage&#x27;s competing transmit power/bandwidth budgets for sensing and model uploads, keeping the score moderate rather than high.</p><p><strong>Ctx recall (0.50):</strong> The score is 0.50 because the first sentence of the expected output is fully covered by node 3 in retrieval context, which describes Celeritas&#x27;s profiling and tuning microbenchmarks (integer instruction throughput, memory bandwidth, conversion costs, Tensor Core formats) and the heuristics for selecting kernel variants. However, the second sentence about sensing schedules, model uploads, transmit power, and bandwidth allocation for wireless/ISAC devices has no counterpart anywhere in nodes 1-10, which focus on FHE kernel generation on GPUs, leaving roughly half of the expected output unattributed.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-027</td>
+              <td class="cat-cell">unanswerable_abstention</td>
+              <td><span class="badge good">ABSTAIN ✓</span></td>
+              <td class="score na">—</td><td class="score na">—</td><td class="score na">—</td><td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>What is the current monthly price of a Netflix Premium subscription in Morocco?</p></div>
+            <div><h4>Expected answer</h4><p>I cannot answer this question from the provided documents.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">I couldn&#x27;t find any relevant passage in the indexed documents. Rephrase the question or index more documents.</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> —</p>
+              <p><strong>Retrieved IDs:</strong> 54:c:19, 54:c:58, 54:c:9, 54:c:12, 251:c:104, 54:c:30, 54:c:56, 251:c:212, 54:c:7, 54:c:23</p>
+              <p><strong>Relevant after Jev:</strong> —</p>
+              <p><strong>Cited ID:</strong> —</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> False</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p>No metric details available.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-028</td>
+              <td class="cat-cell">unanswerable_abstention</td>
+              <td><span class="badge good">ABSTAIN ✓</span></td>
+              <td class="score na">—</td><td class="score na">—</td><td class="score na">—</td><td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Who won the 2022 FIFA World Cup final and what was the score?</p></div>
+            <div><h4>Expected answer</h4><p>I cannot answer this question from the provided documents.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">I couldn&#x27;t find any relevant passage in the indexed documents. Rephrase the question or index more documents.</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> —</p>
+              <p><strong>Retrieved IDs:</strong> 289:c:68, 75:c:56, 98:c:99, 75:c:55, 37:c:74, 187:c:54, 107:c:56, 72:c:34, 242:c:82, 82:c:126</p>
+              <p><strong>Relevant after Jev:</strong> —</p>
+              <p><strong>Cited ID:</strong> —</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> False</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p>No metric details available.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-029</td>
+              <td class="cat-cell">unanswerable_abstention</td>
+              <td><span class="badge good">ABSTAIN ✓</span></td>
+              <td class="score na">—</td><td class="score na">—</td><td class="score na">—</td><td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Quelle est la recette traditionnelle du couscous royal aux sept légumes ?</p></div>
+            <div><h4>Expected answer</h4><p>Je ne peux pas répondre à cette question à partir des documents fournis.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Je n’ai trouvé aucun passage pertinent dans les documents indexés. Reformulez la question ou indexez davantage de documents.</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> —</p>
+              <p><strong>Retrieved IDs:</strong> 343:c:68, 11:c:0, 310:c:55, 380:c:78, 380:c:75, 343:c:67, 11:c:21, 11:c:46, 380:c:74, 373:c:44</p>
+              <p><strong>Relevant after Jev:</strong> —</p>
+              <p><strong>Cited ID:</strong> —</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> False</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p>No metric details available.</p></div>
+          </div>
+        </details></td>
+            </tr>
+<tr>
+              <td class="case-id">bench-030</td>
+              <td class="cat-cell">unanswerable_abstention</td>
+              <td><span class="badge good">ABSTAIN ✓</span></td>
+              <td class="score na">—</td><td class="score na">—</td><td class="score na">—</td><td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="score na">—</td>
+              <td class="detail-cell">
+        <details class="case-details">
+          <summary>Details</summary>
+          <div class="detail-grid">
+            <div><h4>Question</h4><p>Quels sont les horaires d&#x27;ouverture de la bibliothèque municipale de Casablanca le week-end ?</p></div>
+            <div><h4>Expected answer</h4><p>Je ne peux pas répondre à cette question à partir des documents fournis.</p></div>
+            <div><h4>Actual answer</h4><p class="pre">Je n’ai trouvé aucun passage pertinent dans les documents indexés. Reformulez la question ou indexez davantage de documents.</p></div>
+            <div><h4>Retrieval</h4>
+              <p><strong>Expected IDs:</strong> —</p>
+              <p><strong>Retrieved IDs:</strong> 212:c:34, 187:c:104, 187:c:105, 294:c:0, 36:c:93, 99:c:31, 36:c:94, 62:c:47, 339:c:30, 205:c:2</p>
+              <p><strong>Relevant after Jev:</strong> —</p>
+              <p><strong>Cited ID:</strong> —</p>
+              <p><strong>Route:</strong> rag · <strong>Sufficient:</strong> False</p>
+            </div>
+            <div class="full"><h4>Metric reasons</h4><p>No metric details available.</p></div>
+          </div>
+        </details></td>
+            </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    Generated from C:\Users\Nitro5\Desktop\project\evaluation\rag_benchmark.json · elapsed 260.95s<br>
+    Metrics: DeepEval LLM-as-a-judge (correctness, faithfulness, contextual precision/recall) · deterministic chunk-ID retrieval metrics · configured embedding similarity
+  </footer>
+</div>
+</body>
+</html>

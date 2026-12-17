@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UML Diagrams — RAG Université</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --indigo:#4f46e5; --bg:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 28px 24px 60px; }
+  header { background: linear-gradient(135deg,#1e1b4b,#4f46e5); color:#fff;
+    border-radius:16px; padding:28px 30px; margin-bottom:26px;
+    box-shadow:0 12px 32px rgba(49,46,129,.25); }
+  header h1 { margin:0 0 6px; font-size:26px; letter-spacing:-.02em; }
+  header p { margin:0; color:#c7d2fe; font-size:13px; }
+  .uml-section { margin: 0 0 26px; }
+  h2 { font-size:17px; margin:0 0 12px; color:#1e1b4b; letter-spacing:-.01em;
+    padding-left:12px; border-left:4px solid var(--indigo); }
+  .intro { color:#475569; font-size:13px; margin:0 0 14px; line-height:1.6; }
+  .diagram-card { background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:22px; box-shadow:0 1px 3px rgba(15,23,42,.05);
+    overflow-x:auto; }
+  .mermaid { display:flex; justify-content:center; margin:0; background:transparent; }
+  .mermaid svg { max-width:100%; height:auto; }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background:#fff; }
+    .page { max-width:none; padding:0; }
+    header { box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+      margin-bottom:14px; padding:16px 20px; }
+    header h1 { font-size:20px; }
+    .uml-section { break-inside:avoid; page-break-inside:avoid; margin-bottom:10px; }
+    h2 { break-after:avoid; page-break-after:avoid; margin-bottom:6px; }
+    .diagram-card { box-shadow:none; padding:8px; overflow:visible; break-inside:avoid; page-break-inside:avoid; }
+    .diagram-card svg { max-width:100% !important; max-height:150mm !important; width:auto !important; height:auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>UML Diagrams — RAG Université</h1>
+    <p>Architecture logicielle · workflows RAG &amp; ingestion · modèle de données · déploiement · évaluation DeepEval</p>
+  </header>
+  <p class="intro">UML documentation of the project: actors/use cases, components, domain classes,</p><p class="intro">chat and ingestion sequences, chat pipeline states, database ER model,</p><p class="intro">deployment and the evaluation pipeline.</p><section class="uml-section"><h2>1. Use Case Diagram</h2><div class="diagram-card"><pre class="mermaid">flowchart LR
+  Visitor([&quot;Visiteur&quot;])
+  User([&quot;Utilisateur&quot;])
+  Admin([&quot;Administrateur&quot;])
+  OpenRouter([&quot;OpenRouter API&lt;br/&gt;Jev + LLM + Embeddings&quot;])
+
+  subgraph SYS[&quot;RAG Université&quot;]
+    UC1((&quot;S&#x27;authentifier&quot;))
+    UC2((&quot;Consulter / gérer ses discussions&quot;))
+    UC3((&quot;Poser une question RAG&quot;))
+    UC4((&quot;Consulter sources et citations&quot;))
+    UC5((&quot;Gérer les utilisateurs&quot;))
+    UC6((&quot;Gérer les documents&quot;))
+    UC7((&quot;Téléverser / indexer des PDF&quot;))
+    UC8((&quot;Reindexer / remplacer un PDF&quot;))
+    UC9((&quot;Consulter le tableau de bord&quot;))
+  end
+
+  Visitor --&gt; UC1
+  User --&gt; UC1
+  User --&gt; UC2
+  User --&gt; UC3
+  User --&gt; UC4
+  Admin --&gt; UC1
+  Admin --&gt; UC5
+  Admin --&gt; UC6
+  Admin --&gt; UC7
+  Admin --&gt; UC8
+  Admin --&gt; UC9
+  UC3 -.-&gt;|Jev + LLM| OpenRouter
+  UC7 -.-&gt;|Embeddings + LLM + Jev| OpenRouter
+
+  classDef actor fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b;
+  classDef uc fill:#ffffff,stroke:#94a3b8,stroke-width:1px,color:#0f172a;
+  classDef ext fill:#f8fafc,stroke:#0ea5e9,stroke-dasharray:4 3,color:#0f172a;
+  class Visitor,User,Admin actor;
+  class UC1,UC2,UC3,UC4,UC5,UC6,UC7,UC8,UC9 uc;
+  class OpenRouter ext;</pre></div></section><section class="uml-section"><h2>2. Component Diagram</h2><div class="diagram-card"><pre class="mermaid">flowchart TB
+  subgraph Client[&quot;Frontend — React 19 + Vite + Tailwind&quot;]
+    UI[&quot;Pages&lt;br/&gt;LoginPage · ChatPage · AdminPages&quot;]
+    Ctx[&quot;AuthContext&quot;]
+    API[&quot;api/client.js&quot;]
+    Comp[&quot;Components&lt;br/&gt;Sidebar · AdminShell · WelcomeBanner · ui&quot;]
+  end
+
+  subgraph Backend[&quot;Backend — FastAPI / uvicorn :8000&quot;]
+    Routers[&quot;Routers&lt;br/&gt;auth · users · documents · ingestion · chat · histories&quot;]
+    Deps[&quot;deps.py&lt;br/&gt;JWT · get_db · current_user&quot;]
+    Schemas[&quot;schemas.py&lt;br/&gt;Pydantic contracts&quot;]
+    Services[&quot;services/&lt;br/&gt;documents.py · ingestion.py&quot;]
+
+    subgraph RAG[&quot;rag/&quot;]
+      ChatGraph[&quot;chat_graph.py&lt;br/&gt;LangGraph chat pipeline&quot;]
+      Chat[&quot;chat.py&lt;br/&gt;prompt + generation&quot;]
+      Decision[&quot;decision.py&lt;br/&gt;JevDecisionClient&quot;]
+      Rewrite[&quot;rewrite.py&lt;br/&gt;query rewrite&quot;]
+      IngestGraph[&quot;graph.py&lt;br/&gt;LangGraph ingestion&quot;]
+      Store[&quot;store.py&lt;br/&gt;PgVectorIndex&quot;]
+      Embeddings[&quot;embeddings.py&quot;]
+      LLM[&quot;llm.py&quot;]
+      Meta[&quot;metadata.py · validation.py&quot;]
+    end
+  end
+
+  subgraph Data[&quot;Data Layer&quot;]
+    PG[(&quot;PostgreSQL 18 + pgvector&lt;br/&gt;users · documents · history&lt;br/&gt;messages · citation · chunks&quot;)]
+    PDF[(&quot;Disk storage&lt;br/&gt;pdf/sha256.pdf&quot;)]
+  end
+
+  subgraph External[&quot;External Services&quot;]
+    Jev[&quot;Jev Decisions API&lt;br/&gt;typesafe/jev-1.14&quot;]
+    LLMAPI[&quot;Chat LLM API&lt;br/&gt;rewrite · answers · metadata&quot;]
+    EmbAPI[&quot;Embeddings API&quot;]
+  end
+
+  UI --&gt; API
+  Comp --&gt; API
+  Ctx --&gt; API
+  API --&gt;|&quot;HTTP /api/* (Vite proxy)&quot;| Routers
+  Routers --&gt; Deps
+  Routers --&gt; Schemas
+  Routers --&gt; Services
+  Routers --&gt; ChatGraph
+  Services --&gt; IngestGraph
+  Services --&gt; PG
+  Services --&gt; PDF
+  ChatGraph --&gt; Decision
+  ChatGraph --&gt; Rewrite
+  ChatGraph --&gt; Store
+  ChatGraph --&gt; Chat
+  ChatGraph --&gt; LLM
+  IngestGraph --&gt; Meta
+  IngestGraph --&gt; Embeddings
+  IngestGraph --&gt; LLM
+  IngestGraph --&gt; Decision
+  IngestGraph --&gt; Store
+  Store --&gt; Embeddings
+  Store --&gt; PG
+  Decision --&gt; Jev
+  LLM --&gt; LLMAPI
+  Rewrite --&gt; LLM
+  Embeddings --&gt; EmbAPI</pre></div></section><section class="uml-section"><h2>3. Class Diagram — Domain and RAG Services</h2><div class="diagram-card"><pre class="mermaid">classDiagram
+  class User {
+    +int id
+    +string name
+    +string role
+    +string email
+    +string password
+    +datetime created_at
+  }
+
+  class Document {
+    +int id
+    +string name
+    +string filiere
+    +string encadrant
+    +string author
+    +int year
+    +string company
+    +string status
+    +string metadata_mode
+    +string keywords
+    +bool validated
+    +string file_path
+    +string file_name
+    +int file_size
+    +string sha256
+    +datetime uploaded_at
+  }
+
+  class History {
+    +int id
+    +string titre
+    +datetime creation_date
+    +int user_id
+  }
+
+  class Message {
+    +int id
+    +int id_history
+    +datetime date_creation
+    +string message
+    +string sender
+    +int meta_data
+  }
+
+  class Citation {
+    +int id
+    +int document_id
+    +string document1
+    +string filiere
+    +string encadrant
+    +int page
+  }
+
+  class Chunk {
+    +string id
+    +int document_id
+    +int page
+    +string content
+    +string sha256
+    +vector embedding
+  }
+
+  class JevDecisionClient {
+    +bool enabled
+    +string model
+    +float threshold
+    +judge(message, history) JudgeDecision
+    +classify_filiere(text) FiliereDecision
+    +grade(question, results) GateDecision
+  }
+
+  class JudgeDecision {
+    +bool needs_context
+    +bool conversational
+  }
+
+  class GateDecision {
+    +tuple relevant
+    +bool sufficient
+    +int citation
+  }
+
+  class FiliereDecision {
+    +string filiere
+    +float confidence
+  }
+
+  class PgVectorIndex {
+    +query_chunks(query, n_results) dict
+    +search_documents(filters) list
+    +delete_document(document_id) int
+  }
+
+  class OpenAICompatibleLLM {
+    +string name
+    +chat(messages) str
+    +stream(messages) iterator
+  }
+
+  class EmbeddingProvider {
+    &lt;&lt;interface&gt;&gt;
+    +string name
+    +encode(texts) list
+  }
+
+  class SentenceTransformerEmbeddings
+  class OpenRouterEmbeddings
+  class FakeEmbeddings
+
+  class ChatState {
+    +string question
+    +list history
+    +int top_k
+    +string route
+    +string standalone_query
+    +dict filters
+    +list results
+    +list relevant
+    +bool sufficient
+    +string answer
+    +int citation_index
+  }
+
+  User &quot;1&quot; --&gt; &quot;0..*&quot; History : owns
+  User &quot;1&quot; --&gt; &quot;0..*&quot; Document : uploads
+  History &quot;1&quot; --&gt; &quot;0..*&quot; Message : contains
+  Message &quot;0..*&quot; --&gt; &quot;0..1&quot; Citation : meta_data
+  Citation &quot;0..*&quot; --&gt; &quot;0..1&quot; Document : cites
+  Document &quot;1&quot; --&gt; &quot;0..*&quot; Chunk : indexed as
+
+  JevDecisionClient ..&gt; JudgeDecision : produces
+  JevDecisionClient ..&gt; GateDecision : produces
+  JevDecisionClient ..&gt; FiliereDecision : produces
+  PgVectorIndex --&gt; EmbeddingProvider : uses
+  PgVectorIndex ..&gt; Chunk : reads/writes
+  ChatGraph ..&gt; ChatState : state
+  EmbeddingProvider &lt;|.. SentenceTransformerEmbeddings
+  EmbeddingProvider &lt;|.. OpenRouterEmbeddings
+  EmbeddingProvider &lt;|.. FakeEmbeddings</pre></div></section><section class="uml-section"><h2>4. Sequence Diagram — Chat / RAG Workflow (`POST /chat/stream`)</h2><div class="diagram-card"><pre class="mermaid">sequenceDiagram
+  actor U as Utilisateur
+  participant FE as React ChatPage
+  participant API as FastAPI /chat/stream
+  participant G as Chat Graph (LangGraph)
+  participant J as JevDecisionClient (OpenRouter)
+  participant R as Rewrite / Smalltalk LLM
+  participant E as Embeddings provider
+  participant DB as PostgreSQL + pgvector
+  participant L as Chat LLM
+
+  U-&gt;&gt;FE: Saisit une question
+  FE-&gt;&gt;API: POST /chat/stream (message, history, top_k=10, history_id)
+  API-&gt;&gt;API: Vérifie JWT + propriété de l&#x27;historique
+  API-&gt;&gt;DB: Charge les 10 derniers messages
+  API--&gt;&gt;FE: SSE start (human message sauvegardé)
+
+  API-&gt;&gt;G: invoke(question, history, top_k=10)
+  G-&gt;&gt;G: guard — regex greetings / small talk
+
+  alt Message = greeting pur (regex)
+    G-&gt;&gt;R: smalltalk_reply()
+    R--&gt;&gt;G: réponse courte
+  else Pas un greeting
+    G-&gt;&gt;J: judge(message, history) [needs_context, conversational]
+    J--&gt;&gt;G: probabilités (seuil 0,5)
+    alt conversational = true
+      G-&gt;&gt;R: smalltalk_reply()
+      R--&gt;&gt;G: réponse courte
+    else conversational = false
+      G-&gt;&gt;G: prepare — route et besoin de rewrite
+      opt rewrite nécessaire (metadata cue ou history + needs_context)
+        G-&gt;&gt;R: rewrite_query(question, history)
+        R--&gt;&gt;G: standalone_query + filtres (filière, année, encadrant, auteur)
+      end
+      alt Route metadata (filtre explicite)
+        G-&gt;&gt;DB: SQL search_documents(filters)
+        DB--&gt;&gt;G: documents → chunks
+      else Route rag
+        G-&gt;&gt;E: encode(standalone_query)
+        E--&gt;&gt;G: vecteur requête
+        G-&gt;&gt;DB: pgvector top-k=10 (cosine)
+        DB--&gt;&gt;G: chunks + distances
+        G-&gt;&gt;J: grade(question, passages)
+        J--&gt;&gt;G: relevant, sufficient, citation
+        alt sufficient = true
+          Note over G: passages relevant transmis au générateur
+        else sufficient = false
+          G-&gt;&gt;G: abstain (réponse no-context)
+        end
+      end
+    end
+  end
+
+  API--&gt;&gt;FE: SSE meta (route, standalone_query, sufficient)
+  API-&gt;&gt;L: build_chat_messages + stream(question, relevant, history)
+  L--&gt;&gt;API: tokens SSE
+  API--&gt;&gt;FE: SSE token (delta)
+  API-&gt;&gt;DB: INSERT answer message + citation
+  API--&gt;&gt;FE: SSE done (answer_message, results, history_id)
+  FE-&gt;&gt;FE: Rendu Markdown + KaTeX + cartes sources</pre></div></section><section class="uml-section"><h2>5. Sequence Diagram — PDF Ingestion Pipeline</h2><div class="diagram-card"><pre class="mermaid">sequenceDiagram
+  actor A as Administrateur
+  participant FE as Admin UI (DocumentsPage)
+  participant API as FastAPI (/add, /documents)
+  participant SVC as services/documents.py + ingestion.py
+  participant G as LangGraph ingestion graph
+  participant L as LLM + Jev
+  participant DB as PostgreSQL + pgvector
+  participant FS as pdf/ disk
+
+  A-&gt;&gt;FE: Sélectionne PDF(s) + metadata_mode (auto/manual)
+  FE-&gt;&gt;API: POST /add ou /add/bulk (multipart)
+  API-&gt;&gt;SVC: Validation magic bytes PDF + taille ≤ 50 Mo
+  SVC-&gt;&gt;SVC: Calcul SHA-256 (doublon → 409)
+  SVC-&gt;&gt;FS: Écrit pdf/&lt;sha256&gt;.pdf
+  SVC-&gt;&gt;DB: INSERT documents (status=waiting, file_path, sha256…)
+  API--&gt;&gt;FE: Document créé
+
+  FE-&gt;&gt;API: POST /documents/{id}/reindex
+  API-&gt;&gt;SVC: BackgroundTask reindex
+  SVC-&gt;&gt;DB: UPDATE status = running
+  SVC-&gt;&gt;G: invoke(ingest graph)
+
+  G-&gt;&gt;G: hash / duplicate check
+  G-&gt;&gt;G: load_text (PyMuPDF)
+  alt PDF scanné ou peu de texte
+    G-&gt;&gt;G: load_ocr (RapidOCR)
+  end
+  alt metadata_mode = auto
+    G-&gt;&gt;L: propose_metadata (JSON LLM)
+    G-&gt;&gt;L: Jev classify_filiere (choice + biomedical)
+    L--&gt;&gt;G: métadonnées + filière (UNKNOWN si confiance &lt; 0.6)
+  else metadata_mode = manual
+    Note over G: métadonnées admin autoritaires
+  end
+  G-&gt;&gt;G: split (1000 chars, overlap 150)
+  G-&gt;&gt;L: embed(chunks)
+  G-&gt;&gt;DB: DELETE anciens chunks + INSERT chunks (pgvector)
+  G--&gt;&gt;SVC: n_pages, n_chunks, status_detail
+
+  SVC-&gt;&gt;DB: UPDATE status = indexed / error
+  FE-&gt;&gt;API: GET /documents/{id}/status (polling)
+  API--&gt;&gt;FE: statut + status_detail</pre></div></section><section class="uml-section"><h2>6. State Diagram — Chat Decision Pipeline</h2><div class="diagram-card"><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Guard
+  Guard --&gt; SmallTalk: regex greeting/thanks
+  Guard --&gt; Judge: sinon
+
+  Judge --&gt; SmallTalk: Jev conversational = true
+  Judge --&gt; Prepare: sinon (fail-open)
+
+  Prepare --&gt; MetadataSearch: filtre explicite (filière/encadrant/auteur)
+  Prepare --&gt; Retrieve: sinon (route RAG)
+
+  Retrieve --&gt; Grade: top_k=10 chunks pgvector
+  Grade --&gt; Generate: Jev sufficient = true
+  Grade --&gt; Abstain: Jev sufficient = false
+
+  MetadataSearch --&gt; Generate: documents trouvés
+  MetadataSearch --&gt; Abstain: aucun document
+
+  SmallTalk --&gt; [*]
+  Generate --&gt; [*]
+  Abstain --&gt; [*]
+
+  note right of Judge
+    Une seule requête Decisions :
+    needs_context + conversational.
+    Erreur/timeout → défauts (true, false).
+  end note
+  note right of Grade
+    Jev note chaque passage (noul)
+    et choisit la citation.
+    Erreur/timeout → garde tout (fail-open).
+  end note</pre></div></section><section class="uml-section"><h2>7. Entity-Relationship Diagram — Database Schema</h2><div class="diagram-card"><pre class="mermaid">erDiagram
+  USERS ||--o{ HISTORY : owns
+  USERS ||--o{ DOCUMENTS : uploads
+  HISTORY ||--o{ MESSAGES : contains
+  CITATION ||--o{ MESSAGES : &quot;meta_data cites&quot;
+  DOCUMENTS ||--o{ CITATION : &quot;cited by&quot;
+  DOCUMENTS ||--o{ CHUNKS : indexed_as
+
+  USERS {
+    int id PK
+    string name
+    string role &quot;admin | user&quot;
+    string email
+    string password &quot;bcrypt hash&quot;
+    datetime created_at
+  }
+
+  DOCUMENTS {
+    int id PK
+    string name
+    string filiere &quot;filiere_enum&quot;
+    string encadrant
+    string author
+    int year
+    string company
+    string status &quot;document_status&quot;
+    string metadata_mode &quot;auto | manual&quot;
+    string keywords
+    bool validated
+    jsonb status_detail
+    string file_path
+    string file_name
+    bigint file_size
+    string sha256 &quot;UNIQUE&quot;
+    datetime uploaded_at
+    int uploaded_by FK
+  }
+
+  HISTORY {
+    int id PK
+    string titre
+    datetime creation_date
+    int user_id FK
+  }
+
+  MESSAGES {
+    int id PK
+    int id_history FK
+    datetime date_creation
+    string message
+    string sender &quot;human | ai&quot;
+    int meta_data FK
+  }
+
+  CITATION {
+    int id PK
+    int document_id FK
+    string document1
+    string filiere &quot;filiere_enum&quot;
+    string encadrant
+    int page
+  }
+
+  CHUNKS {
+    string id PK
+    int document_id FK
+    int page
+    string content
+    string sha256
+    vector embedding &quot;1024 dims (Qwen) / 384 (local)&quot;
+  }</pre></div></section><section class="uml-section"><h2>8. Deployment Diagram</h2><div class="diagram-card"><pre class="mermaid">flowchart TB
+  subgraph Client[&quot;Poste utilisateur&quot;]
+    Browser[&quot;Navigateur web&lt;br/&gt;SPA React (Vite build)&quot;]
+  end
+
+  subgraph Host[&quot;Machine hôte Windows&quot;]
+    Vite[&quot;Vite dev server :5173&lt;br/&gt;proxy /api → 127.0.0.1:8000&quot;]
+    subgraph BackendProc[&quot;Processus backend&quot;]
+      FastAPI[&quot;uvicorn backend.main:app :8000&lt;br/&gt;FastAPI + LangGraph + Jev client&quot;]
+      Env[&quot;.env&lt;br/&gt;DATABASE_URL · JWT_SECRET · clés API&quot;]
+    end
+    subgraph Docker[&quot;Docker container my-postgres&quot;]
+      PG[(&quot;PostgreSQL 18 + pgvector&lt;br/&gt;base rag_db :5432&quot;)]
+    end
+    Volume[(&quot;Volume bd/&lt;br/&gt;données PostgreSQL&quot;)]
+    PDF[(&quot;Dossier pdf/&lt;br/&gt;PDF uploadés&quot;)]
+    Eval[&quot;Évaluation&lt;br/&gt;DeepEval + rag_report.py&quot;]
+  end
+
+  subgraph Cloud[&quot;Services externes (HTTPS)&quot;]
+    Jev[&quot;Jev Decisions API&lt;br/&gt;typesafe/jev-1.14&quot;]
+    LLM[&quot;OpenRouter / DeepSeek&lt;br/&gt;chat · rewrite&quot;]
+    Emb[&quot;Embeddings&lt;br/&gt;Qwen3-Embedding-8B ou local&quot;]
+  end
+
+  Browser --&gt;|&quot;HTTP localhost:5173&quot;| Vite
+  Vite --&gt;|&quot;HTTP proxy /api → :8000&quot;| FastAPI
+  FastAPI --&gt;|&quot;psycopg TCP :5432&quot;| PG
+  PG --&gt; Volume
+  FastAPI --&gt;|&quot;lecture/écriture&quot;| PDF
+  FastAPI --&gt; Env
+  Eval --&gt;|&quot;invoke chat graph + DeepEval&quot;| FastAPI
+  FastAPI --&gt;|HTTPS| Jev
+  FastAPI --&gt;|HTTPS| LLM
+  FastAPI --&gt;|HTTPS| Emb</pre></div></section><section class="uml-section"><h2>9. Evaluation Pipeline — DeepEval + Reports</h2><div class="diagram-card"><pre class="mermaid">sequenceDiagram
+  participant Bench as rag_benchmark.json
+  participant Runner as run_deepeval.py
+  participant Graph as Live chat graph (auto)
+  participant Judge as DeepEval Judge (OpenRouter)
+  participant Emb as Configured embeddings
+  participant Metrics as DeepEval metrics + deterministic checks
+  participant JSON as rag_deepeval_results.json
+  participant Report as rag_report.py
+  participant HTML as HTML visual report
+  participant PDF as PDF report
+
+  Bench-&gt;&gt;Runner: 30 benchmark cases (catégories équilibrées)
+  Runner-&gt;&gt;Graph: invoke(question, top_k=10)
+  Graph--&gt;&gt;Runner: answer + route + retrieved/relevant chunk IDs
+  Runner-&gt;&gt;Emb: embed(actual, expected) → answer similarity
+  Runner-&gt;&gt;Metrics: DeepEval LLM-as-a-judge
+  Metrics-&gt;&gt;Judge: correctness · faithfulness · contextual precision/recall
+  Judge--&gt;&gt;Metrics: scores + reasons
+  Runner-&gt;&gt;Metrics: hit@k · recall@k · MRR · citation hit · abstention accuracy
+  Runner-&gt;&gt;JSON: summary + per-case results
+  JSON-&gt;&gt;Report: generate HTML + PDF
+  Report--&gt;&gt;HTML: KPIs, charts, category table, case details
+  Report--&gt;&gt;PDF: pages de synthèse, catégories, cas, échecs</pre></div></section>
+</div>
+<script src="./mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: 'loose',
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#eef2ff',
+      primaryTextColor: '#0f172a',
+      primaryBorderColor: '#4f46e5',
+      lineColor: '#64748b',
+      secondaryColor: '#f8fafc',
+      tertiaryColor: '#ffffff',
+      fontFamily: 'Inter, Segoe UI, Arial, sans-serif'
+    },
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+    sequence: { useMaxWidth: true, wrap: true },
+    class: { useMaxWidth: true },
+    er: { useMaxWidth: true },
+    state: { useMaxWidth: true }
+  });
+</script>
+</body>
+</html>

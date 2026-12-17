@@ -1,0 +1,51 @@
+@startuml
+title 5. Sequence Diagram — PDF Ingestion Pipeline
+' NOTE : la page du PDF est vide à l'image ; reconstitué à partir du texte du PDF.
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor "Administrateur" as A
+participant "Admin UI\n(DocumentsPage)" as UI
+participant "FastAPI\n(/add, /documents)" as API
+participant "services/documents.py\n+ ingestion.py" as S
+participant "LangGraph\ningestion graph" as G
+participant "LLM + Jev" as L
+database "PostgreSQL +\npgvector" as DB
+collections "pdf/ disk" as Disk
+
+A -> UI : Sélectionne PDF(s) +\nmetadata_mode (auto/manual)
+UI -> API : POST /add ou /add/bulk (multipart)
+API -> S : Validation magic bytes PDF +\ntaille ≤ 50 Mo
+S -> S : Calcul SHA-256\n(doublon → 409)
+S -> Disk : Écrit pdf/<sha256>.pdf
+S -> DB : INSERT documents\n(status=waiting, file_path, sha256…)
+API --> UI : Document créé
+
+UI -> API : POST /documents/{id}/reindex
+API -> S : BackgroundTask reindex
+S -> DB : UPDATE status = running
+S -> G : invoke(ingest graph)
+G -> G : hash / duplicate check
+G -> G : load_text (PyMuPDF)
+alt PDF scanné ou peu de texte
+  G -> G : load_ocr (RapidOCR)
+end
+G -> L : propose_metadata (JSON LLM)
+L --> G : métadonnées
+alt metadata_mode = auto
+  G -> L : Jev classify_filiere\n(choice + biomedical)
+  L --> G : métadonnées + filière\n(UNKNOWN si confiance < 0.6)
+else metadata_mode = manual
+  note over G : métadonnées admin autoritaires
+end
+G -> G : split (1000 chars, overlap 150)
+G -> L : embed(chunks)
+L --> G : vecteurs
+G -> DB : DELETE anciens chunks +\nINSERT chunks (pgvector)
+G --> S : n_pages, n_chunks, status_detail
+S -> DB : UPDATE status = indexed / error
+
+UI -> API : GET /documents/{id}/status (polling)
+API --> UI : statut + status_detail
+UI --> A : Affiche l'état du document
+@enduml

@@ -1,0 +1,82 @@
+@startuml
+title 2. Component Diagram
+' NOTE : la page 3 du PDF est un empilement illisible de plusieurs diagrammes.
+' Les composants viennent du texte du PDF ; les flèches entre composants rag/ sont déduites
+' des noms et des deux séquences (chat et ingestion). À vérifier contre le code.
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F5F6FF
+  BorderColor #4B4FB5
+}
+
+package "Frontend — React 19 + Vite + Tailwind" as FE {
+  component "Pages\nLoginPage · ChatPage · AuthContext\nAdminPages (DocumentsPage)" as Pages
+  component "Components\nSidebar · AdminShell · WelcomeBanner · ui" as Comps
+  component "api/client.js" as ApiClient
+}
+
+package "Backend — FastAPI / uvicorn :8000" as BE {
+  component "Routers\nauth · users · documents ·\ningestion · chat · histories" as Routers
+  component "deps.py\nJWT · get_db · current_user" as Deps
+  component "schemas.py\nPydantic contracts" as Schemas
+  component "services/\ndocuments.py · ingestion.py" as Services
+
+  package "rag/" as RAG {
+    component "chat_graph.py\nLangGraph chat pipeline" as ChatGraph
+    component "chat.py\nprompt + generation" as Chat
+    component "decision.py\nJevDecisionClient" as Decision
+    component "rewrite.py\nquery rewrite" as Rewrite
+    component "graph.py\nLangGraph ingestion" as IngGraph
+    component "store.py\nPgVectorIndex" as Store
+    component "embeddings.py" as Emb
+    component "llm.py" as LLM
+    component "metadata.py · validation.py" as Meta
+  }
+}
+
+package "Data Layer" as DL {
+  database "PostgreSQL 18 + pgvector\nusers · documents · history ·\nmessages · citation · chunks" as PG
+  folder "Disk storage\npdf/<sha256>.pdf" as Disk
+}
+
+package "External Services" as EXT {
+  cloud "Jev Decisions API\ntypesafe/jev 1.14" as JevAPI
+  cloud "Chat LLM API\nrewrite · answers · metadata" as ChatAPI
+  cloud "Embeddings API" as EmbAPI
+}
+
+Pages --> Comps
+Pages --> ApiClient
+ApiClient --> Routers : HTTP /api/*\n(Vite proxy)
+
+Routers --> Deps
+Routers --> Schemas
+Routers --> Services : /add, /documents
+Routers --> ChatGraph : /chat/stream
+Deps --> PG : get_db
+
+Services --> IngGraph : invoke
+Services --> Disk
+Services --> PG
+
+ChatGraph --> Decision
+ChatGraph --> Rewrite
+ChatGraph --> Chat
+ChatGraph --> Store
+ChatGraph --> Emb
+
+IngGraph --> Meta
+IngGraph --> Decision : classify_filiere
+IngGraph --> Emb
+IngGraph --> Store
+
+Chat --> LLM
+Rewrite --> LLM
+Meta --> LLM
+
+Store --> PG
+Decision --> JevAPI
+LLM --> ChatAPI
+Emb --> EmbAPI
+@enduml

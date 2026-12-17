@@ -1,0 +1,45 @@
+@startuml
+title 1. Use Case Diagram — RAG Université
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F5F6FF
+  BorderColor #4B4FB5
+}
+
+actor "Visiteur" as Visiteur
+actor "Utilisateur" as Utilisateur
+actor "Administrateur" as Admin
+
+rectangle "RAG Université" {
+  usecase "S'authentifier" as UC_auth
+  usecase "Poser une\nquestion RAG" as UC_ask
+  usecase "Consulter / gérer\nses discussions" as UC_hist
+  usecase "Consulter\nsources et citations" as UC_src
+  usecase "Téléverser /\nindexer des PDF" as UC_up
+  usecase "Réindexer /\nremplacer un PDF" as UC_reindex
+  usecase "Gérer\nles documents" as UC_docs
+  usecase "Gérer\nles utilisateurs" as UC_users
+  usecase "Consulter le\ntableau de bord" as UC_dash
+}
+
+actor "OpenRouter API\nJev + LLM + Embeddings" as Ext <<système externe>>
+
+Visiteur --> UC_auth
+
+Utilisateur --> UC_auth
+Utilisateur --> UC_ask
+Utilisateur --> UC_hist
+Utilisateur --> UC_src
+
+Admin --> UC_auth
+Admin --> UC_dash
+Admin --> UC_docs
+Admin --> UC_reindex
+Admin --> UC_users
+Admin --> UC_up
+
+UC_up ..> Ext : Embeddings + LLM + Jev
+UC_ask ..> Ext : Jev + LLM
+@enduml

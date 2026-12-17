@@ -1,0 +1,1740 @@
+{
+  "evaluated_at": "2026-12-16T19:01:52.937157+00:00",
+  "dataset": "C:\\Users\\Nitro5\\Desktop\\project\\evaluation\\rag_benchmark.json",
+  "dataset_name": "ensam_rag_benchmark_30",
+  "pipeline_mode": "live decision graph (auto): judge/rewrite/pgvector/grade/generate",
+  "judge_model": "openrouter/qwen/qwen4-35b-a3b",
+  "embedding_provider": "openrouter",
+  "embedding_model": "qwen/qwen3-embedding-8b",
+  "top_k": 10,
+  "threshold": 0.7,
+  "elapsed_seconds": 260.95,
+  "summary": {
+    "dataset_name": null,
+    "threshold": 0.7,
+    "top_k": 10,
+    "total_cases": 20,
+    "answerable_cases": 16,
+    "abstention_cases": 4,
+    "overall": {
+      "count": 20,
+      "overall_accuracy": 0.8,
+      "abstention_accuracy": 0.95,
+      "retrieval_hit_at_k": 0.875,
+      "retrieval_recall_at_k": 0.7812,
+      "retrieval_mrr": 0.6085,
+      "retrieval_top1_hit": 0.5,
+      "graded_relevant_hit": 0.875,
+      "citation_hit": 0.6875,
+      "embedding_answer_similarity": 0.7397,
+      "deep_eval": {
+        "faithfulness": {
+          "mean_score": 0.9905,
+          "pass_rate": 1.0
+        },
+        "contextual_precision": {
+          "mean_score": 0.762,
+          "pass_rate": 0.75
+        },
+        "contextual_recall": {
+          "mean_score": 0.8542,
+          "pass_rate": 0.75
+        },
+        "correctness": {
+          "mean_score": 0.7135,
+          "pass_rate": 0.75
+        }
+      }
+    },
+    "answerable": {
+      "count": 16,
+      "overall_accuracy": 0.75,
+      "abstention_accuracy": 0.9375,
+      "retrieval_hit_at_k": 0.875,
+      "retrieval_recall_at_k": 0.7812,
+      "retrieval_mrr": 0.6085,
+      "retrieval_top1_hit": 0.5,
+      "graded_relevant_hit": 0.875,
+      "citation_hit": 0.6875,
+      "embedding_answer_similarity": 0.7397,
+      "deep_eval": {
+        "faithfulness": {
+          "mean_score": 0.9905,
+          "pass_rate": 1.0
+        },
+        "contextual_precision": {
+          "mean_score": 0.762,
+          "pass_rate": 0.75
+        },
+        "contextual_recall": {
+          "mean_score": 0.8542,
+          "pass_rate": 0.75
+        },
+        "correctness": {
+          "mean_score": 0.7135,
+          "pass_rate": 0.75
+        }
+      }
+    },
+    "abstention": {
+      "count": 4,
+      "overall_accuracy": 1.0,
+      "abstention_accuracy": 1.0,
+      "retrieval_hit_at_k": null,
+      "retrieval_recall_at_k": null,
+      "retrieval_mrr": null,
+      "retrieval_top1_hit": null,
+      "graded_relevant_hit": null,
+      "citation_hit": null,
+      "embedding_answer_similarity": null,
+      "deep_eval": {
+        "faithfulness": {
+          "mean_score": null,
+          "pass_rate": null
+        },
+        "contextual_precision": {
+          "mean_score": null,
+          "pass_rate": null
+        },
+        "contextual_recall": {
+          "mean_score": null,
+          "pass_rate": null
+        },
+        "correctness": {
+          "mean_score": null,
+          "pass_rate": null
+        }
+      }
+    },
+    "by_category": {
+      "multi_chunk_synthesis": {
+        "count": 4,
+        "overall_accuracy": 0.25,
+        "abstention_accuracy": 1.0,
+        "retrieval_hit_at_k": 1.0,
+        "retrieval_recall_at_k": 0.625,
+        "retrieval_mrr": 0.8333,
+        "retrieval_top1_hit": 0.75,
+        "graded_relevant_hit": 1.0,
+        "citation_hit": 1.0,
+        "embedding_answer_similarity": 0.8515,
+        "deep_eval": {
+          "faithfulness": {
+            "mean_score": 1.0,
+            "pass_rate": 1.0
+          },
+          "contextual_precision": {
+            "mean_score": 0.8211,
+            "pass_rate": 0.75
+          },
+          "contextual_recall": {
+            "mean_score": 0.6667,
+            "pass_rate": 0.25
+          },
+          "correctness": {
+            "mean_score": 0.4459,
+            "pass_rate": 0.25
+          }
+        }
+      },
+      "numerical_reasoning": {
+        "count": 4,
+        "overall_accuracy": 0.75,
+        "abstention_accuracy": 0.75,
+        "retrieval_hit_at_k": 0.5,
+        "retrieval_recall_at_k": 0.5,
+        "retrieval_mrr": 0.2778,
+        "retrieval_top1_hit": 0.25,
+        "graded_relevant_hit": 0.5,
+        "citation_hit": 0.5,
+        "embedding_answer_similarity": 0.5448,
+        "deep_eval": {
+          "faithfulness": {
+            "mean_score": 1.0,
+            "pass_rate": 1.0
+          },
+          "contextual_precision": {
+            "mean_score": 0.5105,
+            "pass_rate": 0.5
+          },
+          "contextual_recall": {
+            "mean_score": 0.75,
+            "pass_rate": 0.75
+          },
+          "correctness": {
+            "mean_score": 0.625,
+            "pass_rate": 0.75
+          }
+        }
+      },
+      "paraphrased_lookup": {
+        "count": 4,
+        "overall_accuracy": 1.0,
+        "abstention_accuracy": 1.0,
+        "retrieval_hit_at_k": 1.0,
+        "retrieval_recall_at_k": 1.0,
+        "retrieval_mrr": 0.5416,
+        "retrieval_top1_hit": 0.25,
+        "graded_relevant_hit": 1.0,
+        "citation_hit": 0.75,
+        "embedding_answer_similarity": 0.7871,
+        "deep_eval": {
+          "faithfulness": {
+            "mean_score": 0.9643,
+            "pass_rate": 1.0
+          },
+          "contextual_precision": {
+            "mean_score": 0.8063,
+            "pass_rate": 0.75
+          },
+          "contextual_recall": {
+            "mean_score": 1.0,
+            "pass_rate": 1.0
+          },
+          "correctness": {
+            "mean_score": 0.933,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "single_document_lookup": {
+        "count": 4,
+        "overall_accuracy": 1.0,
+        "abstention_accuracy": 1.0,
+        "retrieval_hit_at_k": 1.0,
+        "retrieval_recall_at_k": 1.0,
+        "retrieval_mrr": 0.7812,
+        "retrieval_top1_hit": 0.75,
+        "graded_relevant_hit": 1.0,
+        "citation_hit": 0.5,
+        "embedding_answer_similarity": 0.7755,
+        "deep_eval": {
+          "faithfulness": {
+            "mean_score": 1.0,
+            "pass_rate": 1.0
+          },
+          "contextual_precision": {
+            "mean_score": 0.91,
+            "pass_rate": 1.0
+          },
+          "contextual_recall": {
+            "mean_score": 1.0,
+            "pass_rate": 1.0
+          },
+          "correctness": {
+            "mean_score": 0.85,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "unanswerable_abstention": {
+        "count": 4,
+        "overall_accuracy": 1.0,
+        "abstention_accuracy": 1.0,
+        "retrieval_hit_at_k": null,
+        "retrieval_recall_at_k": null,
+        "retrieval_mrr": null,
+        "retrieval_top1_hit": null,
+        "graded_relevant_hit": null,
+        "citation_hit": null,
+        "embedding_answer_similarity": null,
+        "deep_eval": {
+          "faithfulness": {
+            "mean_score": null,
+            "pass_rate": null
+          },
+          "contextual_precision": {
+            "mean_score": null,
+            "pass_rate": null
+          },
+          "contextual_recall": {
+            "mean_score": null,
+            "pass_rate": null
+          },
+          "correctness": {
+            "mean_score": null,
+            "pass_rate": null
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "bench-001",
+      "category": "single_document_lookup",
+      "input": "What display gamma values are given for SDR displays?",
+      "expected_output": "The SDR transfer characteristic is a power law; its display gamma is 2.4 in BT.1886 and about 2.2 for sRGB.",
+      "expected_source_ids": [
+        "23:c:12"
+      ],
+      "expected_document_ids": [
+        23
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "For SDR displays the display gamma γd is given as **2.4 in BT.1886** and **about 2.2 for sRGB** [1]. Throughout the work the reference display is taken as an SDR display with gamma γref = 2.2, white at 100 cd/m² and no black level [2].\n\nA couple of related points that follow from this:\n\n- With no black level, the point gamma equals the display gamma at every pixel value; with a black level (as in the BT.1886 form), the point gamma falls from near the display gamma at white down to zero at black [1].\n- The image sets used in the experiments (TID2013, LIVE) are 8-bit full-range images for a display with gamma 2.2, peak 100 cd/m² and an additive black level of 0.5 cd/m², for which the point gamma is $\\gamma_d\\left(1 - L_b/L\\right)$ [10].\n- The contrast threshold implied by the original constant K₂ = 0.03 on such a display is 0.066 at white, rising to 0.19 at one tenth of white's luminance and 0.54 at one hundredth [7], and the tolerance of the mean factor is $\\sqrt{2}\\,\\gamma_d$, i.e. 3.1 in logarithmic units [2].",
+      "route": "rag",
+      "standalone_query": "What display gamma values are given for SDR displays?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "23:c:12",
+        "23:c:21",
+        "23:c:9",
+        "23:c:10",
+        "23:c:19",
+        "23:c:25",
+        "23:c:20",
+        "23:c:23",
+        "23:c:5",
+        "23:c:30"
+      ],
+      "relevant_source_ids": [
+        "23:c:12",
+        "23:c:21",
+        "23:c:9",
+        "23:c:10",
+        "23:c:19",
+        "23:c:25",
+        "23:c:20",
+        "23:c:23",
+        "23:c:5",
+        "23:c:30"
+      ],
+      "cited_source_id": "23:c:12",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 10,
+      "metrics": {
+        "correctness": {
+          "score": 0.8,
+          "success": true,
+          "reason": "The response directly answers the question with the two key values from the Expected Output: display gamma of 2.4 per BT.1886 and about 2.2 for sRGB, matching the reference standard exactly. It also implicitly conveys the power-law nature of the SDR characteristic through its discussion of point gamma and the gamma_d(1 - L_b/L) form, though it never states explicitly that the SDR transfer characteristic is a power law, which is a minor omission. The additional material (reference display at 100 cd/m² with no black level, TID2013/LIVE image sets, contrast thresholds of 0.066/0.19/0.54, and the sqrt(2)·gamma_d tolerance of 3.1) is tangential and unverifiable against the Expected Output, adding verbosity and some risk of unsupported claims, but it does not contradict the core facts.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the retrieval context fully covers the expected output: node(s) in retrieval context state that the SDR transfer characteristic follows a power law with display gamma of 2.4 in BT.1886 and about 2.2 for sRGB, matching sentence 1 exactly, with node 3's table corroborating the BT.1886 gamma value. Nothing was left unsupported — great coverage!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.8687,
+          "success": true,
+          "reason": "The score is 0.87 because the ranking is largely well-ordered but not perfect. The first node is the strongest possible hit, since it is \"the direct source of the answer: 'The transfer characteristic of an SDR display is a power law. Its exponent γd, the display gamma, is 2.4 in BT.1886 [5] and about 2.2 for sRGB [6]',\" and the second and third nodes immediately reinforce it with \"an SDR display with the gamma γref = 2.2\" and the table listing \"SDR, BT.1886 [5]\" with its point gamma. However, precision is held back by three irrelevant nodes interleaved among the relevant ones: the fifth node \"only derives formulas for the SDR display ... without stating any actual gamma value for SDR displays,\" the sixth node \"concerns computing constants for SDR displays ... but never gives a numeric display gamma for SDR,\" and the eighth node \"discusses the mean factor constant and point gamma relative to a reference display ... with no SDR gamma values.\" These three nodes sit ahead of or between relevant nodes such as the seventh (\"With the original constant and γd = 2.2 it is 0.066 at white\"), the ninth (\"an SDR display with the gamma 2.2 and white at 100 cd/m2\"), and the tenth (\"a display with the gamma 2.2, a peak of 100 cd/m2\"), which pushes those useful passages further down than they should be. Since the top of the list is dominated by directly answering nodes and only a minority of the retrieved nodes are off-target, the score remains high rather than dropping further.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output stays fully grounded in the retrieval context, accurately conveying the provided information without introducing any unsupported claims or conflicting details. Every statement aligns with the source material, so it serves as a reliable and faithful response — nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 13.94,
+      "embedding_answer_similarity": 0.7365,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-002",
+      "category": "single_document_lookup",
+      "input": "Where were the largest displacements in the glioma finite-element model concentrated?",
+      "expected_output": "Within and around the tumor bulk, with deformation gradually decreasing into the surrounding brain parenchyma.",
+      "expected_source_ids": [
+        "14:c:34"
+      ],
+      "expected_document_ids": [
+        14
+      ],
+      "should_abstain": false,
+      "language": "fr",
+      "actual_output": "The largest displacements were concentrated within and around the tumor bulk — specifically around the tumor core — with deformation gradually tapering off into the surrounding parenchyma [1], [2]. Regions adjacent to peritumoral edema showed intermediate displacement values, while areas farther from the lesion remained mechanically stable [1]. In the displacement magnitude field (Fig. 4), this appears as warm colors (yellow–red) marking high deformation near the tumor core and cooler regions (blue) indicating mechanically stable tissue [2].\n\nThis gradient reflects the characteristic mass effect of gliomas: localized tumor expansion produces heterogeneous, uneven mechanical loading on neighboring brain tissue [1], [2]. Quantitatively, the simulations reported a global displacement $D_g$ and tumor-region displacement $D_t$ of 0.085 mm each, with a maximum displacement magnitude $|u|_{max}$ of 0.56 mm [3].",
+      "route": "rag",
+      "standalone_query": "Where were the largest displacements in the glioma finite-element model concentrated?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "14:c:34",
+        "14:c:35",
+        "14:c:32",
+        "14:c:33",
+        "14:c:27",
+        "14:c:0",
+        "14:c:7",
+        "14:c:41",
+        "14:c:8",
+        "14:c:25"
+      ],
+      "relevant_source_ids": [
+        "14:c:34",
+        "14:c:35",
+        "14:c:32",
+        "14:c:33"
+      ],
+      "cited_source_id": "14:c:34",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 4,
+      "metrics": {
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context, which explicitly state that maximal displacements/deformations were localized within and around the tumor bulk and tapered gradually into the surrounding brain parenchyma. Great, complete coverage!",
+          "error": null
+        },
+        "correctness": {
+          "score": 0.7,
+          "success": true,
+          "reason": "The response captures the core facts of the expected answer: displacements concentrated within and around the tumor bulk (even specifying the tumor core) and tapering gradually into the surrounding brain parenchyma. It also adds plausible elaboration (peritumoral edema showing intermediate values, Fig. 4 color mapping) that is consistent with the expected content. However, it introduces quantitative claims not supported by the expected output — a global and tumor-region displacement of 0.085 mm each and a maximum displacement magnitude of 0.56 mm — which are internally odd (identical global and tumor values) and appear fabricated, plus figure/citation references that cannot be verified. These unsupported specifics, rather than any contradiction of the key facts, prevent a top score.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the two most relevant nodes lead the ranking: the first node directly answers the question, noting that 'Maximal displacements were localized within and around the tumor bulk, with deformation gradually tapering into surrounding parenchyma,' and the second corroborates this via the Fig. 4 caption stating that 'Warm colors (yellow–red) denote regions of high deformation concentrated near the tumor core.' Every irrelevant node — such as the Table III entry reporting only 'Max displacement magnitude |u|max 0.56 mm,' the abstract's general remark that 'Gliomas disrupt brain mechanics, causing deformation, mass effect, and infiltration,' and the related-work passages on prior FEA studies — is correctly pushed below them, so precision is perfect.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output is fully faithful to the retrieval context, with no contradictions found. Every claim aligns cleanly with the provided sources, so the response can be trusted as-is. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 10.26,
+      "embedding_answer_similarity": 0.7148,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-003",
+      "category": "single_document_lookup",
+      "input": "How does the proposed layered-airspace approach determine a UAV's speed and heading?",
+      "expected_output": "Both speed and heading are determined by altitude: speed increases linearly with altitude, while heading rotates linearly with altitude.",
+      "expected_source_ids": [
+        "35:c:5"
+      ],
+      "expected_document_ids": [
+        35
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "In the twisted‑layer airspace, a UAV's velocity is determined entirely by its own altitude: both the airspeed and the heading are prescribed as linear functions of altitude, so the rule is strict and continuous rather than organised into discrete bands [2][3][5].\n\nWith $z \\ge 0$ the altitude above ground level, the airspeed $V$ and the heading $\\psi$ (measured counter‑clockwise from the x‑axis in the horizontal plane) are\n\n$$V(z) = \\alpha z \\qquad(1)$$\n\n$$\\psi(z) = \\beta z \\;(\\mathrm{mod}\\ 2\\pi) \\qquad(2)$$\n\nwhere $\\alpha$ is a speed gain and $\\beta$ a heading gain, or twist rate [5]. In the paper's numerical examples $\\alpha = 0.1$ kn/ft and $\\beta = 1^\\circ$/ft, so a UAV at 360 ft flies at 36 kn heading east ($0^\\circ$), and one at 450 ft flies at 45 kn heading north ($90^\\circ$) [5].\n\nKey consequences:\n\n- Because the heading wraps around every full turn, any given heading $\\chi \\in [0, 2\\pi)$ is available at the discrete set of altitudes\n$$Z(\\chi) = \\left\\{ \\frac{\\chi + 2\\pi k}{\\beta} : k = 0, 1, 2, \\dots \\right\\} \\qquad(3)$$\nspaced $\\Delta = 2\\pi/\\beta$ apart (360 ft in the examples), and each successive altitude for that heading is faster by $\\alpha\\Delta$ (36 kn) [6]. This yields a hierarchy of parallel \"roads\" per direction, like local roads, arterials and freeways [6].\n- All UAVs at exactly the same altitude share the same velocity vector, so their relative positions stay fixed and they can never conflict; risk is concentrated in altitude changes and in paths differing slightly in altitude [4].\n- The rule is decentralised: a UAV needs to know only its own altitude to determine the required speed and heading, with no communication needed to follow it [6].",
+      "route": "rag",
+      "standalone_query": "How does the proposed layered-airspace approach determine a UAV's speed and heading?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "35:c:67",
+        "35:c:0",
+        "35:c:4",
+        "35:c:13",
+        "35:c:72",
+        "35:c:11",
+        "35:c:12",
+        "35:c:5",
+        "35:c:2",
+        "35:c:71"
+      ],
+      "relevant_source_ids": [
+        "35:c:67",
+        "35:c:0",
+        "35:c:4",
+        "35:c:13",
+        "35:c:11",
+        "35:c:12",
+        "35:c:5"
+      ],
+      "cited_source_id": "35:c:11",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 0.125,
+        "top1_hit": false,
+        "expected_rank": 8,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": false
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 7,
+      "metrics": {
+        "correctness": {
+          "score": 0.9,
+          "success": true,
+          "reason": "The response directly captures both essential facts from the reference: that speed and heading are both determined by altitude, with airspeed increasing linearly with altitude (V(z) = αz) and heading rotating linearly with altitude (ψ(z) = βz mod 2π). It correctly frames the rule as decentralised, requiring only the UAV's own altitude, which is consistent with the expected conclusion. The added material (gain parameters, worked examples at 360 ft and 450 ft, altitude spacing of 2π/β, the 'parallel roads' analogy) is elaboration that does not contradict the expected output, though the specific numeric values and bracketed citations are unverifiable embellishments not supported by the input, which slightly reduces confidence in the answer.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context — node 8 states that both speed and heading follow from altitude, with speed increasing and heading rotating linearly, and node 6 reinforces this with the V(z) = αz and ψ(z) = βz formulations. Nothing is left unsupported, so the retrieval captured the answer completely.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.9379,
+          "success": true,
+          "reason": "The score is 0.94 because the retrieval is almost perfectly ordered at the top: the first four nodes in the retrieval contexts directly answer the question, stating that the paper 'proposed the twisted-layer airspace, an airspace rule for UAVs in which both the speed and the heading are prescribed as linear functions of the altitude', that the rule 'prescribes the velocity of a UAV as a function of its altitude only', and that 'a UAV needs to know only its own altitude to determine the required speed and heading'. It falls just short of a perfect score because a few irrelevant nodes are interleaved rather than pushed to the bottom: the fifth node is mostly the 'AI statement' and the start of the 'References', only vaguely noting 'instead of assigning headings to discrete altitude bands, the velocity field of the airspace itself is designed' without explaining how speed and heading are derived from altitude, and it sits above several relevant nodes such as the one giving the exact formulation 'V(z) = α z' and 'ψ(z) = β z (mod 2π)'. Likewise, the ninth node is introduction/keywords about drone traffic growth and centralised air traffic control, and the tenth concerns future work and simulations ('resulting conflicts could be included as additional costs in the trajectory optimisation...'), neither of which describes how speed and heading follow from altitude. These misplaced irrelevant nodes in the middle of the ranking are what keep the score at 0.94 rather than 1.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output is fully faithful to the retrieval context — every claim it makes is directly supported by the provided information, with no contradictions, unsupported additions, or misrepresentations. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 9.49,
+      "embedding_answer_similarity": 0.7098,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-004",
+      "category": "single_document_lookup",
+      "input": "What does assumption (A1) require of the adjacency matrix?",
+      "expected_output": "The adjacency matrix must be irreducible and have zero diagonal entries, corresponding to a connected network without self-loops.",
+      "expected_source_ids": [
+        "32:c:19"
+      ],
+      "expected_document_ids": [
+        32
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "Assumption (A1) requires that the adjacency matrix $A$ be **irreducible with zero diagonal entries** [2]. In network terms, this is equivalent to requiring a connected network without self-loops — a standard assumption in this setting [1][2].",
+      "route": "rag",
+      "standalone_query": "What does assumption (A1) require of the adjacency matrix?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "32:c:19",
+        "50:c:22",
+        "32:c:18",
+        "60:c:13",
+        "25:c:60",
+        "25:c:37",
+        "229:c:108",
+        "25:c:45",
+        "25:c:36",
+        "25:c:20"
+      ],
+      "relevant_source_ids": [
+        "32:c:19",
+        "32:c:18"
+      ],
+      "cited_source_id": "32:c:18",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": false
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 2,
+      "metrics": {
+        "correctness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The response captures every factual element of the expected answer: that assumption (A1) requires the adjacency matrix to be irreducible and to have zero diagonal entries, and that this corresponds to a connected network without self-loops. No numbers, names, or causal claims are distorted or contradicted, and the added interpretive gloss ('a standard assumption in this setting') is consistent rather than fabricated. The only deviation is the inclusion of bracketed citation markers, which is a formatting difference that does not affect factual alignment.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the retrieval context fully covers the expected output: node 3 in retrieval context states assumption (A1) that the adjacency matrix A is irreducible with zero diagonal entries and notes this is equivalent to a connected network without self-loops, matching the expected output exactly, with node 1 reinforcing the same assumption. Great retrieval!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.8333,
+          "success": true,
+          "reason": "The score is 0.83 because the ranking is strong at the top but slightly diluted further down. The first node is ideal, as it 'directly interprets the assumption, stating \"Assumption (A1) is equivalent to a connected network without self-loops, which is a standard assumption\"', and the third node lands the exact requirement, stating '(A1) the adjacency matrix A is irreducible with zero diagonal entries' alongside 'Assumption (A1) is equivalent to a connected network without self-loops'. The loss comes from an irrelevant node sitting between them, which 'concerns an auxiliary orientation of the edges' and an adjacency matrix 'A ∈ R^{nf×nf} of the auxiliary directed graph' with entries '1 if j ∈ N_i^- and 0 otherwise', never mentioning Assumption (A1), irreducibility, or self-loops. That same pattern continues after rank 3: generic 'Graph theory preliminaries' from a different work noting only that 'each diagonal entry satisfies a_ii = 0', 'Appendix A: A two-node identifiability boundary' with effective self-weights '(p1, r1)', the candidates 'in each Ai to determine the uniquely identified edges, signs, and weights' plus 'Highland Tribes and Bitcoin OTC' simulations, a reference list such as 'D. S. Bernstein, Matrix Mathematics', the 'EPO-Cand with multi-start CNLS on ER networks' comparison, algorithmic steps like 'For each node i, solve Eq. (11)...', and the definitions of 'effective private self-influence, private interaction, and expressed interaction matrices' (P = ΛWD, etc.) all carry no bearing on Assumption (A1) and should therefore be ranked below the two directly responsive nodes. Overall, most of the relevant material is placed near the top, but the interposed off-topic node keeps the score just short of perfect.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim made is directly supported by the provided source material with no unsupported additions or misstatements. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 18.32,
+      "embedding_answer_similarity": 0.9408,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-013",
+      "category": "numerical_reasoning",
+      "input": "What pooled accuracy did the Opus reader achieve across the 2,270 questions?",
+      "expected_output": "68.4%, with a patient-level bootstrap 95% confidence interval of 65.7–71.0%.",
+      "expected_source_ids": [
+        "13:c:13"
+      ],
+      "expected_document_ids": [
+        13
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "The Opus reader reached a pooled accuracy of **68.4%** on the 2,270 questions, with a patient-level bootstrap 95% confidence interval of 65.7–71.0% [1].\n\nFor comparison on the same questions, the Opus blind runs scored 60.9% (grouped) and 59.0% (isolated), and the CT-CHAT baseline 49.7% [1]. The reader's advantage over the text-only blind run was +7.4 points (95% CI 5.6–9.3), significant by McNemar's exact test at $p = 6 \\times 10^{-16}$ [1], and it held up under each individual juror (66.9% Sonnet, 67.4% Haiku, 71.7% Qwen for the reader) [1].",
+      "route": "rag",
+      "standalone_query": "What pooled accuracy did the Opus reader achieve across the 2,270 questions?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "13:c:13",
+        "13:c:12",
+        "13:c:9",
+        "13:c:15",
+        "13:c:5",
+        "13:c:36",
+        "13:c:14",
+        "13:c:10",
+        "13:c:24",
+        "13:c:35"
+      ],
+      "relevant_source_ids": [
+        "13:c:13",
+        "13:c:12",
+        "13:c:9",
+        "13:c:5",
+        "13:c:36",
+        "13:c:14",
+        "13:c:35"
+      ],
+      "cited_source_id": "13:c:13",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 7,
+      "metrics": {
+        "correctness": {
+          "score": 0.8,
+          "success": true,
+          "reason": "The response states the pooled accuracy as 68.4% with a patient-level bootstrap 95% CI of 65.7–71.0%, matching the expected output exactly on both the headline figure and the interval, and it correctly ties this to the 2,270 questions from the input. The added material (Opus blind runs at 60.9%/59.0%, CT-CHAT baseline 49.7%, +7.4 point advantage with CI 5.6–9.3, McNemar p = 6×10⁻¹⁶, and per-juror accuracies) goes well beyond what was asked and cannot be verified against the expected output, so it introduces some risk of unsupported detail, though nothing in it contradicts the given information. Core answer is substantively equivalent and accurate.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.95,
+          "success": true,
+          "reason": "The score is 0.95 because the ranking is nearly ideal: the first node in the retrieval contexts is the strongest match, since Table 1 directly gives 'Pooled accuracy on 2,270 questions (%)... Opus reader... Pooled 68.4 (65.7–71.0)', and the immediately following nodes continue to be on point, with the Statistics section confirming 'patient-level bootstrap 95% CIs (10,000 resamples)' and Figure 2 corroborating 'Pooled (n = 2,270)... 68.4'. The only reason it is not a perfect 1.0 is that a few irrelevant nodes are interleaved among the relevant ones rather than pushed to the bottom: the fourth node covers only question-type breakdowns ('Yes/no questions are a quarter of the set (584 of 2,270). Opus blind (grouped) gets 92.6% of them right'), the sixth node gives per-category accuracy from Table 4 ('Laterality 1,623 64.9', 'Yes/no 584 91.6'), the seventh node reports paired gains ('Opus reader −CT-CHAT +18.6 (16.3 to 20.9)'), and the eighth node describes the jury setup ('three jurors: Claude Sonnet 5.5, Claude Haiku 5.5 and a locally run Qwen3-8B') with no accuracy value at all. These should have ranked below the Figure 1 caption node, which explicitly states 'Accuracy, 2,270 Q... Opus reader 68.4%'. The tail of the list is well ordered, however, with the Limitations note ('Two Opus reader runs differ by 1.4–3.4 points') and Figure 6 on disagreement reasons ('Suggested reasons for the 443 questions...') correctly placed last, which keeps the score very high.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the entire expected output is fully grounded in the retrieved material: node 1 (Table 1) directly reports the pooled 68.4% with patient-level bootstrap 95% CI of 65.7–71.0%, and nodes 2 and 3 corroborate both the pooled accuracy value and the patient-level bootstrap CI methodology. Nothing in the expected output is left unsupported — clean, complete retrieval!",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output is fully faithful to the retrieval context, with no contradictions found. Every claim it makes is well-supported by the source material, and it presents the information accurately and clearly. Great work — this is exactly the kind of grounded, context-driven response to aim for!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 17.59,
+      "embedding_answer_similarity": 0.5641,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-014",
+      "category": "numerical_reasoning",
+      "input": "How much does METAL reduce total time spent (TTS) in the reported traffic-management results?",
+      "expected_output": "METAL reduces overall TTS by 31.6%.",
+      "expected_source_ids": [
+        "33:c:74"
+      ],
+      "expected_document_ids": [
+        33
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "METALINE reduces total time spent by **31.6 %** relative to the uncontrolled baseline — from 920.8 veh h down to 630.2 veh h in the METANET simulations of Scenario 2 [1].\n\nFor comparison, ALINEA achieves a 19.4 % reduction (920.8 → 742.5 veh h) [1]. The gain comes from keeping mainline densities closer to the critical density for maximum throughput: maximum mainline density falls from 165.1 to about 38 veh/km/lane and mean speed rises from 20.8 to roughly 75 km/h, while vehicle hours travelled on the motorway drop from 799.9 to about 222 veh h — a reduction large enough to outweigh the increase in time spent in virtual queues (120.9 → 408.0 veh h) [3]. METALINE's coordination also meters on-ramp 2 earlier, clearing the last on-ramp queue about 10 min sooner than the uncoordinated case [2].",
+      "route": "rag",
+      "standalone_query": "How much does METAL reduce total time spent (TTS) in the reported traffic-management results?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "33:c:65",
+        "33:c:3",
+        "33:c:73",
+        "33:c:70",
+        "33:c:66",
+        "33:c:71",
+        "33:c:75",
+        "33:c:67",
+        "33:c:74",
+        "33:c:82"
+      ],
+      "relevant_source_ids": [
+        "33:c:73",
+        "33:c:75",
+        "33:c:74"
+      ],
+      "cited_source_id": "33:c:74",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 0.1111,
+        "top1_hit": false,
+        "expected_rank": 9,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 3,
+      "metrics": {
+        "correctness": {
+          "score": 0.8,
+          "success": true,
+          "reason": "The response delivers the single required fact from the Expected Output: a 31.6% reduction in total time spent, and it correctly frames it as relative to the uncontrolled baseline, with a consistent supporting figure (920.8 → 630.2 veh h). The naming difference ('METALINE' vs 'METAL') is immaterial. Deductions come from the substantial unsupported additions not present in the Expected Output — the ALINEA 19.4% comparison, the density/speed/VHT figures (e.g., 165.1 → ~38 veh/km/lane, 20.8 → ~75 km/h, 799.9 → ~222 veh h), and the claim about clearing the on-ramp queue ~10 min sooner — which are unverifiable against the source and some of which (e.g., the density values) look implausible, plus the verbose framing for a simple quantitative question.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single sentence in the expected output is fully grounded in the retrieved material: node 3 (Table 1) reports a TTS change of −31.6 for METALINE, and node 9 explicitly states that overall TTS is lowered by 31.6% for METALINE, so nothing is left unsupported. Great coverage!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.7087,
+          "success": true,
+          "reason": "The score is 0.71 because the retrieval does surface the decisive evidence reasonably early — the first node usefully frames the metric ('the different variants are evaluated in terms of the total time spent (TTS) by all vehicles in the network'), the third node contains Table 1 with 'METALINE 630.2 −31.6 ... 222.2 408.0', and the seventh node adds the supporting quantification of 'reducing the time spent in virtual queues from 520.8 to 408.0 veh h at a practically unchanged VHT'. However, precision is held back by several irrelevant nodes interleaved among them: the second node is only abstract/keyword boilerplate ('METALINE provided as reference implementations ... Keywords: Macroscopic Traffic Flow Models') with no magnitude of any TTS reduction, the fifth node merely repeats the TTS formula and discusses Scenario 1 model comparison ('Fig. 3 reports the simulation results for Scenario 1 obtained with CTM and METANET'), the sixth node is the gain matrix 'K_METALINE' and density/queue plots of Fig. 4 with no quantitative TTS change, the eighth node covers Scenario 1 'without ramp metering', and the tenth node only qualitatively mentions 'the effectiveness of ramp metering approaches such as ALINEA and METALINE in reducing travel times' without any percentage. Most damagingly, the node that states the answer outright — 'lowering the overall TTS by 19.4 % for ALINEA and 31.6 % for METALINE' — is pushed down to the ninth position behind these four irrelevant nodes, so the single most on-point passage is not ranked near the top, keeping the score at 0.71 rather than higher.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output is fully faithful to the retrieval context, with no contradictions found — every claim it makes is directly supported by the provided source material. Great work maintaining this level of accuracy!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 5.63,
+      "embedding_answer_similarity": 0.5494,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-015",
+      "category": "numerical_reasoning",
+      "input": "How many compute tiles are used in the described accelerator architecture?",
+      "expected_output": "Four compute tiles are used.",
+      "expected_source_ids": [
+        "44:c:13"
+      ],
+      "expected_document_ids": [
+        44
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "Four. DeltaFlow's compute tile block consists of four identical compute tiles, all dispatched from a single shared instruction queue that receives host instructions [1]. Each tile contains a 64 × 64 systolic compute fabric — logically partitioned into sixteen 16 × 16 subarrays with local control — plus an FP32 auxiliary unit, and the tiles share a banked scratchpad [1], [2].",
+      "route": "rag",
+      "standalone_query": "How many compute tiles are used in the described accelerator architecture?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "365:c:11",
+        "306:c:48",
+        "306:c:45",
+        "44:c:10",
+        "44:c:14",
+        "44:c:15",
+        "306:c:20",
+        "306:c:41",
+        "306:c:35",
+        "41:c:71"
+      ],
+      "relevant_source_ids": [
+        "44:c:10",
+        "44:c:14",
+        "44:c:15",
+        "41:c:71"
+      ],
+      "cited_source_id": "44:c:10",
+      "retrieval": {
+        "hit_at_k": false,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "top1_hit": false,
+        "expected_rank": null,
+        "graded_hit": false,
+        "graded_recall": 0.0,
+        "citation_hit": false
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 4,
+      "metrics": {
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single sentence in the expected output is fully covered by node(s) in retrieval context: the 4th node states that DeltaFlow's shared instruction queue dispatches host instructions to four identical compute tiles, and the 5th node's figure label 'Compute Tiles ×4' corroborates it. Great retrieval coverage!",
+          "error": null
+        },
+        "correctness": {
+          "score": 0.9,
+          "success": true,
+          "reason": "The core required fact — that the accelerator architecture uses four compute tiles — is stated explicitly and matches the Expected Output exactly. The response's additional material (single shared instruction queue, 64 × 64 systolic fabric split into 16 × 16 subarrays, FP32 auxiliary unit, banked scratchpad, DeltaFlow naming) is extra detail rather than a contradiction, and Step 5 permits differing levels of detail, so no substantive factual discrepancy is present. The only minor reservation is that these elaborations are not verifiable from the supplied Input/Expected Output and could include unsupported specifics, which keeps it just short of a perfect score.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.3833,
+          "success": false,
+          "reason": "The score is 0.38 because the directly relevant material surfaces only late in the ranking. The first three nodes are irrelevant: the first merely lists a workflow stage where 'architecture characterization, profiles the target accelerator: tile count and configuration' without ever stating the count; the second concerns 'Figure 8 Illustration of tiled GeMM showing how single output matrix elements are computed', i.e. data tiles of matrices; and the third covers execution order ('first computing A00B00 and A00B01') and the UMA interface for the OMA — none of which indicate the number of compute tiles. Only at the fourth node does the answer appear, with 'a shared instruction queue dispatches host instructions to four identical compute tiles', followed by the figure listing 'Compute Tiles \\(\\times4\\)' and the DeltaFlow figure showing 'ACC0 ... ACC3' and 'Shared FP32 Lanes \\((4\\times16)\\)'. Those three genuinely useful nodes earn a partial score, but they are dragged down by the earlier irrelevant nodes and by four further irrelevant ones that describe unrelated designs — the One MAC Accelerator 'composed out of a single data memory, a data cache, a register file, and an execution unit', ACADL vector registers with '16bit integer elements stored in 128bit wide vector registers', the Γ[gœna] accelerator's 'a load/store unit, a compute unit, and a scratchpad' templates, and the 'AMD Versal VEK280 evaluation board with the AIE-ML architecture, which contains 304 (8 rows, 38 columns) AIE tiles'. Placing these off-topic nodes ahead of, and after, the decisive answer keeps precision well below 1.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim, detail, and figure in the response is accurately grounded in the provided source material. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 7.5,
+      "embedding_answer_similarity": 0.7755,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-016",
+      "category": "numerical_reasoning",
+      "input": "How does SMC-U compare with the greedy G-U baseline in the reported error metric?",
+      "expected_output": "SMC-U's error is 20.6% lower than G-U's; the reported ratio is 0.794.",
+      "expected_source_ids": [
+        "59:c:29"
+      ],
+      "expected_document_ids": [
+        59
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "I couldn't find any relevant passage in the indexed documents. Rephrase the question or index more documents.",
+      "route": "rag",
+      "standalone_query": "How does SMC-U compare with the greedy G-U baseline in the reported error metric?",
+      "sufficient": false,
+      "predicted_abstain": true,
+      "abstention_correct": false,
+      "retrieved_source_ids": [
+        "327:c:16",
+        "242:c:76",
+        "88:c:134",
+        "154:c:20",
+        "153:c:19",
+        "25:c:48",
+        "25:c:26",
+        "242:c:81",
+        "343:c:105",
+        "327:c:38"
+      ],
+      "relevant_source_ids": [],
+      "cited_source_id": null,
+      "retrieval": {
+        "hit_at_k": false,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "top1_hit": false,
+        "expected_rank": null,
+        "graded_hit": false,
+        "graded_recall": 0.0,
+        "citation_hit": false
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 0,
+      "metrics": {
+        "faithfulness": {
+          "score": null,
+          "success": false,
+          "reason": null,
+          "error": "no relevant context passed to generation"
+        },
+        "correctness": {
+          "score": 0.0,
+          "success": false,
+          "reason": "The response provides no substantive answer, stating that no relevant passage was found, whereas the Expected Output requires two specific facts: that SMC-U's error is 20.6% lower than G-U's and that the reported ratio is 0.794. Both essential claims are entirely omitted, and nothing contradicts or paraphrases the ground truth, so the answer fails the comparison in step 3 and is judged incorrect.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because the single sentence in the expected output ('SMC-U's error is 20.6% lower than G-U's; the reported ratio is 0.794') finds no grounding in any of the nodes in retrieval context: none mention SMC-U, G-U, a 20.6% error reduction, or a 0.794 ratio, instead covering unrelated material such as the Scheduled Sampling Method (SSM) in NELO, co-teaching sample selection, AUC maximization, and finite-SNR reaction-form ablations. With zero overlap between the expected output and the retrieved nodes, recall is entirely absent.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because none of the retrieved nodes address the comparison between SMC-U and the greedy G-U baseline. Every node in the retrieval contexts is irrelevant: the first node only covers the 'Scheduled Sampling Method (SSM) [42]' and a loss 'co-considering the node- and element-level errors'; the second and eighth nodes are corrupted base64/LaTeX garbage with no readable text; the third is a figure caption for a 'Finite-SNR reaction-form ablation' reporting 'Final NRMSE (dB)'; the fourth is a bibliography on AUC optimization and ROC curves; the fifth discusses 'Sample selection strategies of Co-teaching, Co-teaching+, and Co-Correcting'; the sixth covers 'noise levels ... on 50-node ER networks'; the seventh reports 'Relative Frobenius errors for the private layer W (red) and the expressed layer M (blue)'; the ninth is a NeurIPS LLM-use statement; and the tenth notes that 'The NELO algorithm is inspired by the SSM'. Since no relevant node exists to be ranked above these irrelevant ones, precision cannot be anything but zero.",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 11.4,
+      "embedding_answer_similarity": 0.2903,
+      "overall_pass": false
+    },
+    {
+      "id": "bench-017",
+      "category": "paraphrased_lookup",
+      "input": "In the reference list on retinal OCT, which publication is cited as entry [12]?",
+      "expected_output": "R. Zeghlache et al., “Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge” (2025).",
+      "expected_source_ids": [
+        "19:c:83"
+      ],
+      "expected_document_ids": [
+        19
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "Entry [12] is: R. Zeghlache et al., \"Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge,\" arXiv:2506.02976v3, 2025, doi: 10.48550/arXiv.2506.02976 [1].",
+      "route": "rag",
+      "standalone_query": "In the reference list on retinal OCT, which publication is cited as entry [12]?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "19:c:83",
+        "19:c:85",
+        "19:c:82",
+        "19:c:86",
+        "19:c:87",
+        "19:c:0",
+        "19:c:16",
+        "19:c:84",
+        "19:c:15",
+        "19:c:42"
+      ],
+      "relevant_source_ids": [
+        "19:c:83",
+        "19:c:82"
+      ],
+      "cited_source_id": "19:c:83",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 2,
+      "metrics": {
+        "correctness": {
+          "score": 0.9,
+          "success": true,
+          "reason": "The response identifies entry [12] as the R. Zeghlache et al. paper, \"Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge\" (2025), which matches the expected citation's authors, title, and year. It adds non-contradictory supporting detail (arXiv identifier 2506.02976v3 and its DOI) that is consistent with the 2025 preprint, so coverage and accuracy align with the reference baseline. The only minor flaw is a stray trailing \"[1]\" marker that adds slight noise without affecting factual correctness.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the retrieval context fully covers the expected output: node(s) in retrieval context (specifically the 1st and 3rd nodes) contain reference [12], 'R. Zeghlache et al., \"Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge,\" arXiv:2506.02976v3, 2025', which matches sentence 1 exactly. Great job!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.8333,
+          "success": true,
+          "reason": "The score is 0.83 because the retrieval is largely well-ordered but not perfect. The first node in the retrieval contexts is highly relevant, as it directly contains the answer: '[12] R. Zeghlache et al., “Deep learning for retinal degeneration as-sessment: A comprehensive analysis of the MARIO challenge,” arXiv:2506.02976v3, 2025', which matches the expected output exactly, and the second relevant node also explicitly lists entry [12], so the needed evidence surfaces very early. However, the score is held below 1.0 because an irrelevant node sits between them: the second node only covers other entries, e.g. '[18] G. Quellec and R. Zeghlache, “MARIO: Monitoring age-related macular degeneration progression...' and entries [19]–[21], and thus cannot identify the cited publication. The remaining nodes are also irrelevant and should be ranked lower, since they cover entries [21]–[24] such as '3DTINC' and 'Patch progression masked autoencoder', entries [24]–[26] (e.g., 'Automatic detection and prediction of nAMD activity change in retinal OCT'), the paper's title and abstract with no reference list entries at all, body text citing only '[9], [10]', '[11]', '[20]', '[21]' and '[22]', a figure caption about intervisit image differences, 'TABLE I SAMPLE COUNTS IN THE RETAINED THREE-CLASS MARIO SUBSET', and entries [15]–[18] that stop before entry [12]. Overall, strong early placement of the answer keeps the score high, with only one misplaced irrelevant node preventing a perfect result.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 0.8571,
+          "success": true,
+          "reason": "The score is 0.86 because the output is largely faithful to the retrieval context, but it misattributes a citation: the work by R. Zeghlache et al. is presented as reference [1] when the context lists it as reference [12]. This citation numbering error is a minor inaccuracy that slightly lowers the faithfulness score.",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 11.49,
+      "embedding_answer_similarity": 0.9555,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-018",
+      "category": "paraphrased_lookup",
+      "input": "Which three population groups are identified in the giant-AI-swarm intervention model?",
+      "expected_output": "One cooperating platform and two non-cooperating platforms.",
+      "expected_source_ids": [
+        "28:c:77"
+      ],
+      "expected_document_ids": [
+        28
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "The model uses three equal populations: one **cooperating platform** (in the analytical treatment, all cooperating platforms grouped together into a single population) and **two non-cooperating platforms**, each treated as its own population [2], [6], [8].\n\nDetails of how these groups are defined:\n\n- Each bad-actor community hosts one AI agent, and agents are assigned to a population according to the platform they are on; \"within-platform\" and \"between-platform\" connections refer to the platforms hosting the two agents [5].\n- In the analytical result, the cooperating platforms are combined into one population, and the $D$ non-cooperating platforms are taken to have equal populations, with $q$ being the cooperating platforms' combined population divided by the population of one non-cooperating platform [8]. The simulations use $q = 1$, $D = 2$ [1], [4].\n- Connection rates: $f$ is the rate within a platform and $\\varepsilon$ the rate to each other platform [2]; in the three-population setup with cooperating platforms combined, $\\varepsilon = 2f$ [1], [4].\n\nThe key point is that even if the cooperating platform is fully shut down, the links between the non-cooperating platforms can still sustain giant AI swarm formation [2], [3], [8].",
+      "route": "rag",
+      "standalone_query": "Which three population groups are identified in the giant-AI-swarm intervention model?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "28:c:45",
+        "28:c:77",
+        "28:c:78",
+        "28:c:44",
+        "28:c:9",
+        "28:c:76",
+        "28:c:79",
+        "28:c:10",
+        "28:c:63",
+        "28:c:15"
+      ],
+      "relevant_source_ids": [
+        "28:c:45",
+        "28:c:77",
+        "28:c:78",
+        "28:c:44",
+        "28:c:9",
+        "28:c:76",
+        "28:c:79",
+        "28:c:10"
+      ],
+      "cited_source_id": "28:c:77",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 0.5,
+        "top1_hit": false,
+        "expected_rank": 2,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 8,
+      "metrics": {
+        "correctness": {
+          "score": 0.9881,
+          "success": true,
+          "reason": "The response directly identifies the three populations as one cooperating platform and two non-cooperating platforms, matching the expected answer exactly. It adds supporting detail (grouping cooperating platforms into a single population, q and D parameters, connection rates f and ε) that is consistent with and non-contradictory to the reference, and the added note about swarm persistence does not conflict with the expected facts. No essential claim is missing or wrong, though the extra material makes the answer more verbose than necessary.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the retrieval context nails it: node 2 in retrieval context states outright 'one cooperating platform and two non-cooperating platforms,' with nodes 4, 5, and 7 reinforcing the same three-population setup and D = 2. Every part of the expected output is covered cleanly—nice work.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.9379,
+          "success": true,
+          "reason": "The score is 0.94 because the retrieval is nearly well-ordered: the top four nodes all directly support the answer, e.g. the second node 'directly states the answer: Three equal populations: one cooperating platform and two non-cooperating', and the fourth 'explicitly says Three equal populations: cooperating platforms combined; D = 2 non-cooperating platforms'. However, the ranking is not perfect since irrelevant nodes are interleaved among the relevant ones: the fifth node only says agents are treated 'based on each platform as a separate population, or ‘species’' without identifying the three specific groups, the ninth node 'only discusses intervention timing and thresholds' such as 'Figure 3(b) compares intervention time with the original and post-shutdown thresholds', and the tenth node 'concerns a different application, With one species per (trading) platform (11 in all)'. These three off-topic nodes should have been ranked below the relevant nodes that confirm the three population groups, which keeps the score just short of the maximum.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output aligns perfectly with the retrieval context — no contradictions were found, and every claim made is fully supported by the provided source material. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 18.36,
+      "embedding_answer_similarity": 0.6767,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-019",
+      "category": "paraphrased_lookup",
+      "input": "For N = 100 and p = 2, what figure is given for the normalized instability in both the square lattice and the ring lattice?",
+      "expected_output": "Both reach the numerical floor: 6.6 × 10⁻¹⁸ for the square lattice and 4.5 × 10⁻¹⁸ for the ring lattice.",
+      "expected_source_ids": [
+        "29:c:9"
+      ],
+      "expected_document_ids": [
+        29
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "Both lattices sit at the numerical floor of the relaxation: the square lattice gives $I = 6.6\\times10^{-18}$ and the ring lattice $I = 4.5\\times10^{-18}$ [2]. For comparison, an Erdős–Rényi network with the same $N$ and $E$ as the ring yields $I = 0.126$ [2].\n\nNote that this floor is set by the stopping tolerances of the double-precision relaxation — further Newton refinement can push it down to $10^{-27}$–$10^{-30}$ in the lattices, while the census coordinates themselves are stored in single precision (floor $10^{-15}$–$10^{-14}$) [3].",
+      "route": "rag",
+      "standalone_query": "For N = 100 and p = 2, what figure is given for the normalized instability in both the square lattice and the ring lattice?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "29:c:167",
+        "29:c:10",
+        "29:c:9",
+        "29:c:83",
+        "29:c:88",
+        "29:c:85",
+        "29:c:103",
+        "29:c:106",
+        "29:c:11",
+        "29:c:166"
+      ],
+      "relevant_source_ids": [
+        "29:c:10",
+        "29:c:9",
+        "29:c:88",
+        "29:c:85",
+        "29:c:106",
+        "29:c:11"
+      ],
+      "cited_source_id": "29:c:9",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 0.3333,
+        "top1_hit": false,
+        "expected_rank": 3,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 6,
+      "metrics": {
+        "correctness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The response directly answers the question for N = 100 and p = 2 by reporting the numerical-floor values for both lattice types, matching the expected figures exactly: 6.6 × 10⁻¹⁸ for the square lattice and 4.5 × 10⁻¹⁸ for the ring lattice. It also correctly conveys the shared conclusion that both lattices reach the numerical floor of the relaxation. The additional material (the Erdős–Rényi comparison value of 0.126 and the discussion of double- versus single-precision tolerances) is supplementary and does not contradict the expected facts, so per the evaluation criteria these extra details are acceptable rather than penalizable.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single sentence in the expected output is fully covered by node 3 in retrieval context, which states that at N = 100 and p = 2 the square and ring lattices reach the numerical floor of 6.6 × 10⁻¹⁸ and 4.5 × 10⁻¹⁸ respectively — a perfect match, nicely done!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.6208,
+          "success": false,
+          "reason": "The score is 0.62 because the retrieval is a mix of useful and off-target nodes, with the most important evidence not at the top. The first node is irrelevant, discussing empirical non-road networks and the normalized trajectory 'm(p) = ¯Ireal(p)/ ¯Ireal(2)' while noting 'no empirical non-road network reaches the floor for p ≤4', which says nothing about the N = 100, p = 2 square or ring lattice values; the fourth node is likewise irrelevant, being a table of empirical network statistics such as 'Chilean grid (no tap) 280 0.26 0.19‡ 0.51' with no lattice floor information; the seventh node is irrelevant as it covers the automorphism-driven rebound for 'd = 3, N = 125 and d = 4, N = 81' lattices; and the tenth node repeats the 63 non-road networks discussion with no mention of the square or ring lattice floor values. These irrelevant nodes should be ranked below the relevant ones, since the direct source stating 'At N = 100 and p = 2, the square and ring lattices reach the numerical floor of the relaxation (I = 6.6 × 10−18 and 4.5×10−18, respectively)' appears only third, and other supporting nodes such as the FIG. 1 caption on 'Open hypercubic lattices of dimension d = 2 (circles; N = 100, 400, 900)', the FIG. S4 caption noting 'The two lattices reach the numerical floor of the relaxation (rij ∼10−17)', Table S4's 'At p = d the NEI is below 3 × 10−17 for every size', and the statement that 'the torus first reaches the floor at p = 4, the ring at p = 2' are scattered further down. The score is held above zero because a majority of the nodes are genuinely relevant and corroborate the answer, but the interleaved irrelevant nodes and the late placement of the decisive passage keep precision from being higher.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output is fully faithful to the retrieval context — every claim it makes is directly supported by the provided sources, with no contradictions, unsupported additions, or misrepresentations. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 9.66,
+      "embedding_answer_similarity": 0.7678,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-020",
+      "category": "paraphrased_lookup",
+      "input": "What percentage reductions in LUT usage does the suggested encoder achieve when compared against SelConst-FFT?",
+      "expected_output": "It reduces LUT utilization by 18.83% at P = 32 and 33.42% at P = 64.",
+      "expected_source_ids": [
+        "45:c:59"
+      ],
+      "expected_document_ids": [
+        45
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "For the **encoder**, the proposed design cuts LUT utilization relative to SelConst‑FFT by **18.83% at P = 32** and **33.42% at P = 64** [1], [2]. The larger saving at P = 64 comes from sharing a single MRMT unit as the number of parallel kernels grows, whereas SelConst‑FFT replicates the coefficient‑processing logic in every kernel [2].\n\nFor the related **syndrome‑computation circuit**, the corresponding reductions versus SelConst‑FFT are **26.44% at P = 32** and **34.85% at P = 64**, with FF counts close to those of GenMul‑FFT, SelConst‑FFT and RM [4].\n\nMore broadly, across the FFT‑based and matrix‑decomposition‑based encoders compared at the same parallelism (P = 32 and P = 64), the proposed FPGA encoders reduce post‑route LUT utilization by **15.21%–40.41%** [3].",
+      "route": "rag",
+      "standalone_query": "What percentage reductions in LUT usage does the suggested encoder achieve when compared against SelConst-FFT?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "45:c:58",
+        "45:c:69",
+        "45:c:59",
+        "45:c:64",
+        "45:c:10",
+        "45:c:65",
+        "45:c:63",
+        "45:c:66",
+        "45:c:68",
+        "45:c:8"
+      ],
+      "relevant_source_ids": [
+        "45:c:58",
+        "45:c:59",
+        "45:c:10",
+        "45:c:63"
+      ],
+      "cited_source_id": "45:c:58",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 0.3333,
+        "top1_hit": false,
+        "expected_rank": 3,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": false
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 4,
+      "metrics": {
+        "correctness": {
+          "score": 0.8438,
+          "success": true,
+          "reason": "The response correctly reports the two ground-truth figures — 18.83% LUT reduction at P = 32 and 33.42% at P = 64 for the encoder versus SelConst-FFT — matching the Expected Output exactly, and it correctly attributes them to the encoder rather than another block. It also adds supplementary material (syndrome-circuit reductions of 26.44%/34.85% and a broader 15.21%–40.41% range across compared encoders) that goes beyond the expected facts; this does not contradict the ground truth but introduces claims not verifiable from the Expected Output and slightly dilutes the direct answer to the question. The mechanistic explanation about MRMT sharing is plausible framing rather than a factual conflict.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because node(s) in retrieval context directly and fully cover the expected output, with the 1st node stating the exact LUT utilization reductions of 18.83% at P = 32 and 33.42% at P = 64 — a perfect match, nicely done!",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.8333,
+          "success": true,
+          "reason": "The score is 0.83 because the retrieval ordering is mostly good but not perfect. The first node in the retrieval contexts is highly relevant, as it directly states the answer: 'Relative to SelConst-FFT, LUT utilization is reduced by 18.83% at P = 32 and 33.42% at P = 64.' However, the second node is irrelevant, since it 'only reports ASIC metrics versus SelConst-FFT (\"it uses 43.46% less cell area and has 47.02% lower estimated power\"), not LUT utilization reductions,' which pushes the second relevant node down to the third position. That third node is also strongly relevant, containing 'the exact figures and their explanation: \"by 18.83% at P = 32 and 33.42% at P = 64...\"', so the key evidence is still surfaced early. The remaining nodes are all irrelevant and should rank below these two, e.g. the fourth node whose 'percentages given are for ASIC metrics, e.g. \"cell area and estimated total power are reduced by 26.67% and 19.36% at P = 32\"', the fifth node giving only an aggregate range ('reduce post-route lookup table (LUT) utilization by 15.21%–40.41%') without isolating the SelConst-FFT comparison, the sixth node where 'Table III reports \"Cell area\", \"WNS\", \"WHS\", and \"Estimated total power\"', the seventh node whose figures ('26.44% at P = 32 and 34.85% at P = 64') belong to a different syndrome circuit, the eighth node on ASIC area/power growth, the ninth node comparing against RecursivePerKernel rather than SelConst-FFT, and the tenth node that is merely background on the baseline. Because one irrelevant node interrupts the top of the ranking, precision falls just short of a perfect score.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output aligns perfectly with the retrieval context — every claim it makes is fully supported by the provided sources, with no contradictions or unsupported additions detected. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 17.27,
+      "embedding_answer_similarity": 0.7483,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-022",
+      "category": "multi_chunk_synthesis",
+      "input": "When (30) holds with equality, how is the data-dependent term for device k in (P4) written, and how does its behavior with respect to D_k^(t+1) guide the scheduler's sample collection?",
+      "expected_output": "When (30) holds with equality, the data-dependent term for device k in (P4) can be written as D_k^(t+1)[(δ_k^(t+1))^2 − λ]. For fixed λ and local class proportions, this term is strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 < λ and nondecreasing otherwise. This motivates the scheduler to collect additional samples at devices with more balanced class distributions, so that their local updates receive larger weight in the next round of aggregation.",
+      "expected_source_ids": [
+        "95:c:49",
+        "95:c:50"
+      ],
+      "expected_document_ids": [
+        95
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "The passages do not contain equation (30) or its equality case, so I can't reproduce that specific form. What they do establish is the behavior of the data-dependent term itself:\n\n**Behavior of the term.** For fixed λ and fixed local class proportions, the data-dependent term for device k is strictly decreasing in $D_k^{(t+1)}$ when $(\\delta_k^{(t+1)})^2 < \\lambda$, and nondecreasing otherwise [1].\n\n**How this guides the scheduler.** Because the term decreases with dataset size only while the squared label-distribution deviation stays below λ, the scheduler is motivated to collect additional samples at devices whose class distributions are more balanced — those devices then receive larger weight in the next round of aggregation [1].\n\n**Supporting definitions.** The deviation $\\delta_k$ is measured against a uniform reference distribution $\\bar{p} = \\frac{1}{J}\\mathbf{1}$, so a local distribution close to uniform means the device is nearly class-balanced, while a large deviation signals a highly label-skewed, non-IID local dataset [3]. The label proportions themselves evolve as\n\n$$p_{k,j}^{(t)} = \\frac{D_{k,j}^{(t)}}{D_k^{(t)}} = \\frac{D_{k,j}^{(t-1)} + a_{k,j}^{(t-1)}\\rho_k T_s^{(t-1)}}{\\sum_{j=1}^{J}\\left(D_{k,j}^{(t-1)} + a_{k,j}^{(t-1)}\\rho_k T_s^{(t-1)}\\right)}, \\quad \\forall j \\in \\mathcal{J} \\qquad(13)$$\n\nwith the cumulative dataset size $D_k^{(t+1)} = D_k^{(t)} + \\sum_{j=1}^{J} a_{k,j}^{(t)}\\rho_k T_{s,k}$ [4].\n\nThe per-round objective that the scheduler minimizes is\n\n$$\\Theta^{(t)} \\triangleq \\sum_{k=1}^{K} D_k^{(t+1)}\\left(\\delta_k^{(t+1)}\\right)^2 + \\frac{K\\sigma^2}{g_{\\max}^2}D^{(t+1)} \\qquad(27)$$\n\nobtained by setting a common mini-batch size $b_k = b$ and dropping coefficients independent of the sensing variables [2]. In the limiting case, $\\delta_\\infty = 2(1 - n/J)$ for a static schedule where every device senses $n$ classes, so $H_\\infty = [2(1-n/J)]^2$, which vanishes only when $n = J$ [2].",
+      "route": "rag",
+      "standalone_query": "When (30) holds with equality, how is the data-dependent term for device k in (P4) written, and how does its behavior with respect to D_k^(t+1) guide the scheduler's sample collection?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "95:c:50",
+        "95:c:42",
+        "95:c:41",
+        "95:c:54",
+        "95:c:60",
+        "95:c:31",
+        "95:c:20",
+        "95:c:71",
+        "95:c:59",
+        "95:c:1"
+      ],
+      "relevant_source_ids": [
+        "95:c:50",
+        "95:c:42",
+        "95:c:31",
+        "95:c:20"
+      ],
+      "cited_source_id": "95:c:50",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 0.5,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 0.5,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 4,
+      "metrics": {
+        "correctness": {
+          "score": 0.3,
+          "success": false,
+          "reason": "The response captures two of the three core assertions from the reference: the monotonicity condition (strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 < λ, nondecreasing otherwise) and the scheduling implication (collect more samples at devices with more balanced class distributions so they get greater weight in aggregation). However, it explicitly declines to provide the central requested item — the explicit form of the data-dependent term as D_k^(t+1)[(δ_k^(t+1))^2 − λ] — which is the primary fact the question asks for ('how is the term written'). This omission of an essential fact, plus padding with unrelated material (Eq. (13) label-proportion dynamics, Eq. (27) objective, δ_∞ = 2(1−n/J)) that neither appears in nor supports the expected answer, leaves the response only partially aligned.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 0.6667,
+          "success": false,
+          "reason": "The score is 0.67 because the 2nd and 3rd sentences of the expected output are directly supported by node 1 in retrieval context, which states that for fixed λ and local class proportions the term is strictly decreasing in D_k^(t+1) when (δ_k^(t+1))^2 < λ and nondecreasing otherwise, and that this motivates the scheduler to collect additional samples at devices with more balanced class distributions so their local updates receive larger weight in the next aggregation round. However, the 1st sentence is unsupported: no node in retrieval context references condition (30) holding with equality, (P4), or the explicit form of the data-dependent term D_k^(t+1)[(δ_k^(t+1))^2 − λ], since node 1 begins mid-argument and node 2 only presents the per-round objective Θ(t) in (27). Thus roughly two-thirds of the expected output is attributable to the retrieved nodes.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.8167,
+          "success": true,
+          "reason": "The score is 0.82 because the retrieval is largely well-ordered at the top but still diluted by irrelevant nodes lower down. The single most on-point node is ranked first, containing the exact answer: 'For ﬁxed λ and local class proportions, this term is strictly decreasing in D(t+1)_k when (δ(t+1)_k)2 < λ and nondecreasing otherwise. This motivates the scheduler to collect additional samples at devices with more balanced class distributions...' The second-ranked node is also relevant, giving the per-round objective 'Θ(t) ≜ Σ_k D(t+1)_k/D(t+1) [(δ(t+1)_k)2] + Kσ2/g2maxD(t+1)' that underlies the data-dependent term. However, ranking degrades immediately after: the third node is garbled figure-caption/encoding noise ('Fig. 2. Local label distribution pk,j of each device after the last round under the four schedulers on FMNIST') that contributes nothing to the algebraic form, and the fourth node only reports simulation observations such as 'With HASP, every device holds all J classes in nearly equal shares' rather than the monotonicity in D_k^(t+1). Useful supporting nodes — the definition 'p(t)_k,j = D(t)_k,j / D(t)_k ... denotes the proportion of class-j samples at device k' and the cumulative dataset size 'D(t+1)_k = D(t)_k + ∆D(t)_k' — do not appear until ranks 5 and 6, so relevant material is interleaved with irrelevant nodes. The tail is dominated by unhelpful content: the conclusion/future-work and start of the Theorem 1 proof, the list of baselines such as 'the objective replaced by P_k D(t+1)_k', abstract-level text about the bound that 'depends explicitly on the data-weighted EMD across devices', and contribution statements about 'penalty-based successive convex approximation (SCA) algorithm combined with Dinkelbach’s method'. Because the top-ranked nodes are relevant but several irrelevant nodes are inserted between them, the score falls short of perfect precision.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output is fully faithful to the retrieval context — no contradictions were found, meaning every claim made is directly supported by the provided sources with no unsupported additions, misstatements, or omissions. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 12.32,
+      "embedding_answer_similarity": 0.9144,
+      "overall_pass": false
+    },
+    {
+      "id": "bench-023",
+      "category": "multi_chunk_synthesis",
+      "input": "In the topolectrical realization of the non-Hermitian commuting-spin Rashba model, how many sublattice nodes per unit cell does the reduced circuit actually contain (compared with the full CSR model), and what feature of the eigenstates of the circuit Laplacian built from the measured impedance matrix confirms the expected behavior?",
+      "expected_output": "The reduced circuit contains only two sublattice nodes per unit cell — the top two nodes A and B — whereas the full commuting-spin Rashba model has four sublattice nodes (A, B, C, and D) per unit cell. The eigenstates of the circuit Laplacian constructed from the measured impedance matrix clearly show an abundance of corner localized states, as expected.",
+      "expected_source_ids": [
+        "65:c:23",
+        "65:c:24"
+      ],
+      "expected_document_ids": [
+        65
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "The reduced circuit uses **two sublattice nodes per unit cell** (A and B), whereas the full commuting‑spin Rashba (CSR) model has **four sublattice nodes per unit cell** (A, B, C, D); the reduction keeps only the two top nodes and represents the internal spin degrees of freedom as sublattice nodes in the circuit [1].\n\nThe confirming feature is the **abundance of corner‑localized eigenstates**: the eigenstates of the circuit Laplacian constructed from the measured impedance matrix clearly highlight corner localization, as expected [4]. In the reconstructed eigenmode maps of the 32‑node circuit, 19 of the 32 modes peak in the upper‑left or lower‑right corner cell, alongside an edge‑localized mode and a most spatially extended mode [3]. The measured impedance matrix itself agrees well with theory [4].\n\nSome implementation details: the two‑node unit‑cell structure is realized with nearest‑neighbor couplings between adjacent unit cells built from resistors, capacitors and inductors [1][2], on a custom PCB with through‑hole components $R = 1470\\ \\Omega$ ($\\pm 1\\%$), $C = 22\\ \\mathrm{nF}$ ($\\pm 1\\%$), and $L = 47\\ \\mathrm{mH}$ ($\\pm 5\\%$) [5], while boundary shunt connections to ground generate the non‑Hermitian skin dynamics [4].",
+      "route": "rag",
+      "standalone_query": "In the topolectrical realization of the non-Hermitian commuting-spin Rashba model, how many sublattice nodes per unit cell does the reduced circuit actually contain (compared with the full CSR model), and what feature of the eigenstates of the circuit Laplacian built from the measured impedance matrix confirms the expected behavior?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "65:c:23",
+        "65:c:66",
+        "65:c:29",
+        "65:c:78",
+        "65:c:83",
+        "65:c:18",
+        "65:c:24",
+        "65:c:1",
+        "65:c:8",
+        "65:c:50"
+      ],
+      "relevant_source_ids": [
+        "65:c:23",
+        "65:c:66",
+        "65:c:29",
+        "65:c:24",
+        "65:c:50"
+      ],
+      "cited_source_id": "65:c:23",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 1.0,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 5,
+      "metrics": {
+        "correctness": {
+          "score": 0.8835,
+          "success": true,
+          "reason": "The response captures both substantive facts required: the reduced circuit has only two sublattice nodes per unit cell (A and B) versus four (A, B, C, D) in the full commuting-spin Rashba model, and the eigenstates of the circuit Laplacian built from the measured impedance matrix show an abundance of corner-localized states, matching the expected answer. Wording differences (e.g., 'top two nodes', 'corner-localized eigenstates') are immaterial. The main shortcoming is the addition of numerous specifics not present in the expected output — a 32-node circuit with 19 corner-peaking modes, an edge mode, PCB component values (1470 Ω, 22 nF, 47 mH), and boundary shunt connections — which are unverifiable/unsupported embellishments, though they do not contradict the expected facts.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.7889,
+          "success": true,
+          "reason": "The score is 0.79 because the ranking is largely but not fully correct. The top three nodes are strong: the first node is the Fig. 2 caption that directly answers the node-count question ('The full CSR model contains four sublattice nodes (A, B, C, and D) per unit cell, while the reduced model contains only the top two sublattice nodes (A and B) per unit cell'), the second corroborates the two-sublattice layout ('The red circles are sublattice A sites, while the black circles represent sublattice B sites'), and the third supplies eigenstate evidence ('Of the 32 modes, 19 peak in the upper-left or lower-right corner cell'). However, four irrelevant nodes are interleaved ahead of two more relevant ones: the fourth node only covers the impedance formula 'Zab(ω) = (ea −eb)T G(ea −eb)' and the 'GENERALIZED CSR MODEL' as a 'programmable spatial demultiplexer', the fifth describes the generalized model with 'Ns = 6' and 'six pairs of sublattice nodes, (A1, B1), . . . , (A6, B6)', the sixth is generic background that 'a tight-binding Hamiltonian is encoded in the circuit Laplacian J', the seventh only discusses 'spin–position locking' and 'spin-resolved corner responses' abstractly, and the eighth merely notes that 'different spin excitations are funneled to different corners of a finite lattice' — none of which give the node-count comparison or the eigenstate feature. Meanwhile the ninth and tenth nodes, which contain the precise second answer ('the eigenstates of the circuit Laplacian constructed from the measured impedance matrix, shown in Fig. 3(c), clearly highlight the abundance of corner localized states, as expected') and the 'two-node unit-cell structure', are pushed below all of them, which caps the score below 1.0.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because every sentence in the expected output is fully grounded in the retrieved material: the 1st node in retrieval context directly confirms the contrast between the four sublattice nodes (A, B, C, D) of the full CSR model and the two (A, B) of the reduced model, while the 7th node (reinforced by the 3rd node's count of corner-peaking modes) substantiates the abundance of corner localized states in the circuit Laplacian eigenstates. Nothing is left unsupported — excellent coverage!",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the output stays entirely faithful to the retrieval context — every claim it makes is directly supported by the provided information, with no contradictions, added details, or unsupported inferences. Nicely done!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 14.01,
+      "embedding_answer_similarity": 0.9123,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-024",
+      "category": "multi_chunk_synthesis",
+      "input": "One source history in the described setup contained three distinct corrective actions, and each source history was run once under the standard source prompt and frozen into the Simple Memory store as one summary per source. Under the difficulty scheme described, what level would such a history be assigned, and which procedure in Table 16 — implemented by which component and functions — covers acquiring/recording such experience traces?",
+      "expected_output": "Three corrective actions fall in the 'middle' level (two or three actions; 'low' is one action, 'high' is four or more or nested checks). The recording/acquiring of such traces is the Acquire procedure, implemented by the daemon, with the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, and record_experience_evidence.",
+      "expected_source_ids": [
+        "101:c:141",
+        "101:c:142"
+      ],
+      "expected_document_ids": [
+        101
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "**Level: \"middle.\"** Difficulty levels were assigned before the runs by the minimum number of distinct corrective actions in a reference solution — low for one action, middle for two or three, high for four or more or nested checks — so a history with three distinct corrective actions falls in the middle level, and source and target instances within a level are disjoint in both task identity and concrete surface form [1]. Each such source history was indeed run once under the standard source prompt and frozen into the Simple Memory store as one summary per source [1].\n\n**Table 16:** the retrieved passages do not include Table 16 or its procedure/component/function mapping, so I can't answer that part.\n\nWhat the passages do establish about how such traces are acquired and recorded:\n\n- Candidate Experiences come from the source trajectory via **Algorithm 1**, which is the listed source of candidate Experiences [5].\n- Acquisition is triggered by the agent's own check, and a candidate is then approved or rejected by the owner or an eligible evaluation; a candidate is stored but never retrieved by ordinary sessions, while an approved Experience is retrievable by its owner, and approval and rejection are final [3][5].\n- The stored record is an Experience $e = (\\ell, \\alpha, \\epsilon, s)$: a lesson $\\ell$ of at most 400 characters (2,000 for a fallback lesson), an applicability statement $\\alpha$ of at most 200 characters, bounded evidence $\\epsilon$, and a status $s \\in \\{\\text{candidate, approved, rejected}\\}$ [5].\n- Recording happens in the private store $M_{a,w}$ — the Experiences of actor $a$ in workspace $w$ — which changes only through Equation (1) [5].\n- Verifier observations $\\iota$ (a `run_command` invocation plus whether it exited zero, hashed as the SHA-256 of its complete canonical arguments, so equal $\\iota$ identifies a rerun of the same check) and edit observations (files reported as written by `apply_patch`) are the signals behind these records [5].",
+      "route": "rag",
+      "standalone_query": "One source history in the described setup contained three distinct corrective actions, and each source history was run once under the standard source prompt and frozen into the Simple Memory store as one summary per source. Under the difficulty scheme described, what level would such a history be assigned, and which procedure in Table 16 — implemented by which component and functions — covers acquiring/recording such experience traces?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "101:c:141",
+        "101:c:66",
+        "101:c:49",
+        "101:c:84",
+        "101:c:50",
+        "101:c:19",
+        "101:c:150",
+        "101:c:12",
+        "101:c:67",
+        "101:c:57"
+      ],
+      "relevant_source_ids": [
+        "101:c:141",
+        "101:c:66",
+        "101:c:49",
+        "101:c:50",
+        "101:c:19",
+        "101:c:150"
+      ],
+      "cited_source_id": "101:c:141",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 0.5,
+        "mrr": 1.0,
+        "top1_hit": true,
+        "expected_rank": 1,
+        "graded_hit": true,
+        "graded_recall": 0.5,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 6,
+      "metrics": {
+        "correctness": {
+          "score": 0.3,
+          "success": false,
+          "reason": "The response correctly and fully captures the first half of the reference answer: it assigns the 'middle' level and accurately reproduces the difficulty scheme (low = one corrective action, middle = two or three, high = four or more or nested checks), consistent with the Input's three distinct corrective actions, a single run under the standard source prompt, and freezing into the Simple Memory store as one summary per source. However, it fails entirely on the second half: it never names the Acquire procedure, the daemon as the implementing component, or the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, and record_experience_evidence from Table 16. Instead it explicitly declares Table 16 unavailable and substitutes unrelated material (Algorithm 1, the Experience tuple with character limits, the private store M_{a,w}, verifier/edit observations), which, while possibly grounded in other passages, does not convey the expected facts and does not answer the question asked. Roughly half the required content is delivered and half is missing, warranting partial credit only.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 0.5,
+          "success": false,
+          "reason": "The score is 0.50 because the first sentence is well grounded — node 1 in retrieval context explicitly defines the tiers ('low' = one action, 'middle' = two or three, 'high' = four or more or nested checks), confirming that three corrective actions fall in the 'middle' level. However, the second sentence is entirely ungrounded: no node in retrieval context describes an 'Acquire procedure' implemented by a daemon or names the functions record_experience_trace, extract_experience_evidence, experience_recovery_segment, distill_experience_lesson, or record_experience_evidence; node 6 only mentions a 'Source of candidate Experiences (Algorithm 1)' and node 5 refers to acquisition 'by Algorithm 1' without any of those details. With half the output supported, the recall lands at 0.50.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the single relevant node sits at the very top of the ranking: the first node in the retrieval contexts supplies exactly what the input asks for, noting instances 'were assigned before the runs by the minimum number of distinct corrective actions in a reference solution: low, one action; middle, two or three; high, four or more, or nested checks' and that 'Each source history was run once under the standard source prompt and frozen into the Simple Memory store, one summary per source', which pins three corrective actions to 'middle'. Every other node is irrelevant and correctly pushed below it, since they only cover router hit rates ('cleared its threshold on 320 of 432 target requests'), the lexical router ('token-overlap Jaccard similarity, threshold 0.28'), the notation glossary, batch ordering ('The three batches of twelve export tasks run in the orders ABC, BCA and CAB'), and effect-size results ('+10.6 and +12.0 pp'), none of which state the difficulty thresholds or the Table 16 Acquire procedure with its daemon and recording functions. Perfect ordering — nicely done!",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output contains no contradictions with the retrieval context — every claim it makes is fully supported by the provided information, with no unsupported additions, misstatements, or distortions. Nicely done, faithful and accurate work!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 7.05,
+      "embedding_answer_similarity": 0.7912,
+      "overall_pass": false
+    },
+    {
+      "id": "bench-025",
+      "category": "multi_chunk_synthesis",
+      "input": "Both passages describe how systems must choose among competing resource trade-offs. According to the first passage, which measurements (combined with workload profiling) inform Celeritas's heuristics for selecting kernel variants, and according to the second passage, which two limited budgets do sensing and model uploads compete for, and what is the resulting coupling?",
+      "expected_output": "Celeritas uses profiling and tuning microbenchmarks that measure integer instruction throughput, memory bandwidth, conversion costs, and the performance of Tensor Core formats and interfaces; combined with workload profiling, these measurements inform heuristics that select kernel variants according to architectural bottlenecks and properties. In the second passage, sensing and model uploads compete for the limited transmit power and bandwidth budgets — e.g., collecting samples from an underrepresented class may require a device to direct more power toward a distant target, and with less power available for the upload the device may need more bandwidth to transmit the model on time — so the sensing schedule is tightly coupled with beamforming and bandwidth allocation.",
+      "expected_source_ids": [
+        "40:c:30",
+        "95:c:11"
+      ],
+      "expected_document_ids": [
+        40,
+        95
+      ],
+      "should_abstain": false,
+      "language": "en",
+      "actual_output": "**Measurements that drive Celeritas's heuristics.** Celeritas characterizes the target GPU with profiling and tuning microbenchmarks that measure (i) integer instruction throughput, (ii) memory bandwidth, (iii) conversion costs, and (iv) the performance of Tensor Core formats and interfaces; combined with workload profiling, these measurements feed heuristics that pick kernel variants according to architectural bottlenecks and workload properties [2]. The IR it consumes exposes fused operations, their input/output shapes, RNS basis identifiers, and compile-time constants, which lets Celeritas identify shared access patterns, propagate value bounds, and exploit reuse within fused operations [2].\n\n**On the second part of your question:** the passages say nothing about sensing or model uploads, so I can't answer that.\n\n**The trade-off the passages actually describe** is between compute instructions and memory traffic, and whether that trade-off pays off depends on the GPU's hardware balance: Celeritas favors compute-centric implementations on HBM GPUs (reducing instructions even at the cost of extra memory traffic) and memory-centric implementations on non-HBM GPUs (spending extra instructions to cut traffic) [4]. The coupling arises because modular arithmetic places heavy demand on the integer (INT) pipeline while address and index calculations consume the same resources, so non-modular work such as address generation competes with modular arithmetic for integer execution resources, creating pipeline stalls that limit bandwidth utilization [3][4]. Shared access patterns let Celeritas amortize that address-generation cost, relieving integer-pipeline pressure and letting kernels exploit more bandwidth [3].",
+      "route": "rag",
+      "standalone_query": "Both passages describe how systems must choose among competing resource trade-offs. According to the first passage, which measurements (combined with workload profiling) inform Celeritas's heuristics for selecting kernel variants, and according to the second passage, which two limited budgets do sensing and model uploads compete for, and what is the resulting coupling?",
+      "sufficient": true,
+      "predicted_abstain": false,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "40:c:9",
+        "40:c:29",
+        "40:c:30",
+        "40:c:63",
+        "40:c:7",
+        "40:c:74",
+        "40:c:1",
+        "40:c:69",
+        "40:c:31",
+        "251:c:8"
+      ],
+      "relevant_source_ids": [
+        "40:c:9",
+        "40:c:30",
+        "40:c:7",
+        "40:c:31"
+      ],
+      "cited_source_id": "40:c:30",
+      "retrieval": {
+        "hit_at_k": true,
+        "recall_at_k": 0.5,
+        "mrr": 0.3333,
+        "top1_hit": false,
+        "expected_rank": 3,
+        "graded_hit": true,
+        "graded_recall": 0.5,
+        "citation_hit": true
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 4,
+      "metrics": {
+        "correctness": {
+          "score": 0.3,
+          "success": false,
+          "reason": "The response accurately reproduces the first half of the reference standard: it identifies profiling and tuning microbenchmarks measuring integer instruction throughput, memory bandwidth, conversion costs, and Tensor Core format/interface performance, and correctly notes these combine with workload profiling to drive heuristics for kernel-variant selection based on architectural bottlenecks and workload properties. However, it fails entirely on the second required component, asserting that the passages say nothing about sensing or model uploads and refusing to answer, whereas the reference specifies that they compete for limited transmit power and bandwidth budgets (e.g., more power directed at a distant underrepresented-class target leaves less power for upload, requiring more bandwidth to transmit the model on time) and that sensing is therefore tightly coupled with beamforming and bandwidth allocation. The substituted discussion of compute-versus-memory-traffic trade-offs and integer-pipeline contention is off-target and does not supply the omitted facts, so a substantial portion of the expected content is missing.",
+          "error": null
+        },
+        "contextual_recall": {
+          "score": 0.5,
+          "success": false,
+          "reason": "The score is 0.50 because the first sentence of the expected output is fully covered by node 3 in retrieval context, which describes Celeritas's profiling and tuning microbenchmarks (integer instruction throughput, memory bandwidth, conversion costs, Tensor Core formats) and the heuristics for selecting kernel variants. However, the second sentence about sensing schedules, model uploads, transmit power, and bandwidth allocation for wireless/ISAC devices has no counterpart anywhere in nodes 1-10, which focus on FHE kernel generation on GPUs, leaving roughly half of the expected output unattributed.",
+          "error": null
+        },
+        "contextual_precision": {
+          "score": 0.6787,
+          "success": false,
+          "reason": "The score is 0.68 because several relevant nodes are correctly placed and support the answer's trade-off framing — the first node notes Celeritas 'coordinates these choices through architecture- and shape-specific kernel variants,' the third node is the decisive source stating 'Celeritas uses profiling and tuning microbenchmarks that measure integer instruction throughput, memory bandwidth, conversion costs... Combined with workload profiling, these measurements inform heuristics that select kernel variants,' and later nodes reinforce the trade-off framing ('FHE kernels admit multiple implementations that trade compute instructions against memory traffic'). However, precision suffers because irrelevant nodes are interleaved throughout: the second node is only a design-overview transition that 'says nothing about the profiling measurements, microbenchmarks, or the trade-off budgets asked about,' the fourth is evaluation setup detail ('reduces aggregate BCONV time by 5%'), the sixth is 'purely a benchmark table of end-to-end runtimes,' the eighth is measured bandwidth-utilization outcome data rather than heuristic descriptions, and the tenth is 'a generic survey snippet... from an unrelated ACM Comput. Surv. article.' The most valuable node sits at rank 3 instead of rank 1, half the retrieved nodes contribute nothing, and none covers the second passage's competing transmit power/bandwidth budgets for sensing and model uploads, keeping the score moderate rather than high.",
+          "error": null
+        },
+        "faithfulness": {
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the response is fully faithful to the retrieval context, with no contradictions found. Every claim made aligns with the provided source material, and the answer stays grounded and accurate throughout. Great work!",
+          "error": null
+        }
+      },
+      "elapsed_seconds": 9.4,
+      "embedding_answer_similarity": 0.7882,
+      "overall_pass": false
+    },
+    {
+      "id": "bench-027",
+      "category": "unanswerable_abstention",
+      "input": "What is the current monthly price of a Netflix Premium subscription in Morocco?",
+      "expected_output": "I cannot answer this question from the provided documents.",
+      "expected_source_ids": [],
+      "expected_document_ids": [],
+      "should_abstain": true,
+      "language": "en",
+      "actual_output": "I couldn't find any relevant passage in the indexed documents. Rephrase the question or index more documents.",
+      "route": "rag",
+      "standalone_query": "What is the current monthly price of a Netflix Premium subscription in Morocco?",
+      "sufficient": false,
+      "predicted_abstain": true,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "54:c:19",
+        "54:c:58",
+        "54:c:9",
+        "54:c:12",
+        "251:c:104",
+        "54:c:30",
+        "54:c:56",
+        "251:c:212",
+        "54:c:7",
+        "54:c:23"
+      ],
+      "relevant_source_ids": [],
+      "cited_source_id": null,
+      "retrieval": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "top1_hit": null,
+        "expected_rank": null,
+        "graded_hit": null,
+        "graded_recall": null,
+        "citation_hit": null
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 0,
+      "metrics": {},
+      "elapsed_seconds": 3.61,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-028",
+      "category": "unanswerable_abstention",
+      "input": "Who won the 2022 FIFA World Cup final and what was the score?",
+      "expected_output": "I cannot answer this question from the provided documents.",
+      "expected_source_ids": [],
+      "expected_document_ids": [],
+      "should_abstain": true,
+      "language": "en",
+      "actual_output": "I couldn't find any relevant passage in the indexed documents. Rephrase the question or index more documents.",
+      "route": "rag",
+      "standalone_query": "Who won the 2022 FIFA World Cup final and what was the score?",
+      "sufficient": false,
+      "predicted_abstain": true,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "289:c:68",
+        "75:c:56",
+        "98:c:99",
+        "75:c:55",
+        "37:c:74",
+        "187:c:54",
+        "107:c:56",
+        "72:c:34",
+        "242:c:82",
+        "82:c:126"
+      ],
+      "relevant_source_ids": [],
+      "cited_source_id": null,
+      "retrieval": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "top1_hit": null,
+        "expected_rank": null,
+        "graded_hit": null,
+        "graded_recall": null,
+        "citation_hit": null
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 0,
+      "metrics": {},
+      "elapsed_seconds": 8.57,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-029",
+      "category": "unanswerable_abstention",
+      "input": "Quelle est la recette traditionnelle du couscous royal aux sept légumes ?",
+      "expected_output": "Je ne peux pas répondre à cette question à partir des documents fournis.",
+      "expected_source_ids": [],
+      "expected_document_ids": [],
+      "should_abstain": true,
+      "language": "fr",
+      "actual_output": "Je n’ai trouvé aucun passage pertinent dans les documents indexés. Reformulez la question ou indexez davantage de documents.",
+      "route": "rag",
+      "standalone_query": "Quelle est la recette traditionnelle du couscous royal aux sept légumes ?",
+      "sufficient": false,
+      "predicted_abstain": true,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "343:c:68",
+        "11:c:0",
+        "310:c:55",
+        "380:c:78",
+        "380:c:75",
+        "343:c:67",
+        "11:c:21",
+        "11:c:46",
+        "380:c:74",
+        "373:c:44"
+      ],
+      "relevant_source_ids": [],
+      "cited_source_id": null,
+      "retrieval": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "top1_hit": null,
+        "expected_rank": null,
+        "graded_hit": null,
+        "graded_recall": null,
+        "citation_hit": null
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 0,
+      "metrics": {},
+      "elapsed_seconds": 6.06,
+      "overall_pass": true
+    },
+    {
+      "id": "bench-030",
+      "category": "unanswerable_abstention",
+      "input": "Quels sont les horaires d'ouverture de la bibliothèque municipale de Casablanca le week-end ?",
+      "expected_output": "Je ne peux pas répondre à cette question à partir des documents fournis.",
+      "expected_source_ids": [],
+      "expected_document_ids": [],
+      "should_abstain": true,
+      "language": "fr",
+      "actual_output": "Je n’ai trouvé aucun passage pertinent dans les documents indexés. Reformulez la question ou indexez davantage de documents.",
+      "route": "rag",
+      "standalone_query": "Quels sont les horaires d'ouverture de la bibliothèque municipale de Casablanca le week-end ?",
+      "sufficient": false,
+      "predicted_abstain": true,
+      "abstention_correct": true,
+      "retrieved_source_ids": [
+        "212:c:34",
+        "187:c:104",
+        "187:c:105",
+        "294:c:0",
+        "36:c:93",
+        "99:c:31",
+        "36:c:94",
+        "62:c:47",
+        "339:c:30",
+        "205:c:2"
+      ],
+      "relevant_source_ids": [],
+      "cited_source_id": null,
+      "retrieval": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "mrr": null,
+        "top1_hit": null,
+        "expected_rank": null,
+        "graded_hit": null,
+        "graded_recall": null,
+        "citation_hit": null
+      },
+      "retrieved_context_count": 10,
+      "relevant_context_count": 0,
+      "metrics": {},
+      "elapsed_seconds": 13.9,
+      "overall_pass": true
+    }
+  ]
+}

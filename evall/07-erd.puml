@@ -1,0 +1,83 @@
+@startuml
+title 7. Entity-Relationship Diagram — Database Schema
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+entity "USERS" as users {
+  * id : int <<PK>>
+  --
+  name : string
+  role : string  ' admin | user
+  email : string
+  password : string  ' bcrypt hash
+  created_at : datetime
+}
+
+entity "HISTORY" as history {
+  * id : int <<PK>>
+  --
+  titre : string
+  creation_date : datetime
+  user_id : int <<FK>>
+}
+
+entity "DOCUMENTS" as documents {
+  * id : int <<PK>>
+  --
+  name : string
+  filiere : filiere_enum
+  encadrant : string
+  author : string
+  year : int
+  company : string
+  status : document_status
+  metadata_mode : string  ' auto | manual
+  keywords : string
+  validated : bool
+  status_detail : jsonb
+  file_path : string
+  file_name : string
+  file_size : bigint
+  sha256 : string  ' UNIQUE
+  uploaded_at : datetime
+  uploaded_by : int <<FK>>
+}
+
+entity "MESSAGES" as messages {
+  * id : int <<PK>>
+  --
+  id_history : int <<FK>>
+  date_creation : datetime
+  message : string
+  sender : string  ' human | ai
+  meta_data : int <<FK>>
+}
+
+entity "CITATION" as citation {
+  * id : int <<PK>>
+  --
+  document_id : int <<FK>>
+  document1 : string
+  filiere : filiere_enum
+  encadrant : string
+  page : int
+}
+
+entity "CHUNKS" as chunks {
+  * id : string <<PK>>
+  --
+  document_id : int <<FK>>
+  page : int
+  content : string
+  sha256 : string
+  embedding : vector  ' 1024 dims (Qwen) / 384 (local)
+}
+
+users ||--o{ history : owns
+users ||--o{ documents : uploads
+history ||--o{ messages : contains
+documents ||--o{ citation : cited by
+documents ||--o{ chunks : indexed_as
+citation ||--o{ messages : meta_data cites
+@enduml

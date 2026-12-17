@@ -1,0 +1,151 @@
+@startuml
+title 3. Class Diagram — Domain and RAG Services
+' NOTE : la page 4 du PDF est vide à l'image ; les noms viennent d'un texte tronqué.
+' Les classes du domaine suivent le diagramme ER (fiable). Les signatures marquées
+' "' À VÉRIFIER" sont reconstituées à partir de fragments et à contrôler dans le code.
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam class {
+  BackgroundColor #F5F6FF
+  BorderColor #4B4FB5
+}
+
+package "Domain" {
+  class User {
+    +id : int
+    +name : string
+    +role : string
+    +email : string
+    +password : string
+    +created_at : datetime
+  }
+  class History {
+    +id : int
+    +titre : string
+    +creation_date : datetime
+    +user_id : int
+  }
+  class Message {
+    +id : int
+    +id_history : int
+    +date_creation : datetime
+    +message : string
+    +sender : string
+    +meta_data : int
+  }
+  class Citation {
+    +id : int
+    +document_id : int
+    +document1 : string
+    +filiere : string
+    +encadrant : string
+    +page : int
+  }
+  class Document {
+    +id : int
+    +name : string
+    +filiere : string
+    +encadrant : string
+    +author : string
+    +year : int
+    +company : string
+    +status : string
+    +metadata_mode : string
+    +keywords : string
+    +validated : bool
+    +status_detail : json
+    +file_path : string
+    +file_name : string
+    +file_size : int
+    +sha256 : string
+    +uploaded_at : datetime
+    +uploaded_by : int
+  }
+  class Chunk {
+    +id : string
+    +document_id : int
+    +page : int
+    +content : string
+    +sha256 : string
+    +embedding : vector
+  }
+}
+
+package "RAG services" {
+  class JevDecisionClient {
+    +judge(message, history) : JudgeDecision
+    +classify_filiere(...) : FiliereDecision
+    +grade(question, passages) : GateDecision
+  }
+  class JudgeDecision {
+    +needs_context : bool
+    +conversational : bool
+  }
+  class FiliereDecision {
+    +filiere : string
+    +confidence : float
+  }
+  class GateDecision {
+    +relevant : tuple
+    +sufficient : bool
+    +citation : int
+  }
+  class PgVectorIndex {
+    +query_chunks(vector, top_k)
+    +search_documents(filters)
+    +delete_chunks(document_id)
+  }
+  class OpenAICompatibleClient {
+    +model : string
+    +chat(messages)
+    +stream(messages)
+  }
+  interface EmbeddingsProvider {
+    +name : string
+    +encode(texts)
+  }
+  class SentenceTransformerEmbeddings
+  class OpenRouterEmbeddings
+  class FakeEmbeddings
+  class ChatState {
+    +question : string
+    +history : list
+    +top_k : int
+    +standalone_query : string
+    +route : string
+    +filters : dict
+    +results : list
+    +relevant : list
+    +sufficient : bool
+    +answer : string
+    +citation : int
+  }
+  class ChatGraph {
+    +invoke(question, history, top_k) : ChatState
+  }
+}
+
+User "1" --> "0..*" History : owns
+User "1" --> "0..*" Document : uploads
+History "1" *-- "0..*" Message : contains
+Message "0..*" --> "0..1" Citation : meta_data
+Citation "0..*" --> "1" Document : cites
+Document "1" *-- "0..*" Chunk : indexed_as
+
+JevDecisionClient ..> JudgeDecision : produces
+JevDecisionClient ..> FiliereDecision : produces
+JevDecisionClient ..> GateDecision : produces
+
+EmbeddingsProvider <|.. SentenceTransformerEmbeddings
+EmbeddingsProvider <|.. OpenRouterEmbeddings
+EmbeddingsProvider <|.. FakeEmbeddings
+
+ChatGraph ..> ChatState : state
+ChatGraph --> JevDecisionClient
+ChatGraph --> PgVectorIndex
+ChatGraph --> EmbeddingsProvider
+ChatGraph --> OpenAICompatibleClient
+PgVectorIndex ..> Chunk : reads
+PgVectorIndex ..> Document : reads
+@enduml

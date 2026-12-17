@@ -1,0 +1,48 @@
+@startuml
+title 8. Deployment Diagram
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F5F6FF
+  BorderColor #4B4FB5
+}
+
+node "Poste utilisateur" as Poste {
+  node "Navigateur web" as Browser {
+    artifact "SPA React\n(Vite build)" as SPA
+  }
+}
+
+node "Machine hôte Windows" as Host {
+  node "Vite dev server :5173\nproxy /api → 127.0.0.1:8000" as Vite
+
+  node "Processus backend" as Backend {
+    node "uvicorn backend.main:app :8000\nFastAPI + LangGraph + Jev client" as Uvicorn
+    file ".env\nDATABASE_URL · JWT_SECRET · clés API" as Env
+  }
+
+  node "Docker container my-postgres" as Docker {
+    database "PostgreSQL 18 + pgvector\nbase rag_db :5432" as PG
+  }
+
+  database "Volume bd/\ndonnées PostgreSQL" as Vol
+  folder "Dossier pdf/\nPDF uploadés" as Pdf
+  node "Évaluation\nDeepEval + rag_report.py" as Eval
+}
+
+cloud "Services externes (HTTPS)" as Ext {
+  node "Jev Decisions API\ntypesafe/jev 1.14" as Jev
+  node "OpenRouter / DeepSeek\nchat · rewrite" as OR
+  node "Embeddings\nQwen3-Embedding-8B ou local" as EmbN
+}
+
+Browser --> Vite : HTTP localhost:5173
+Vite --> Uvicorn : HTTP proxy /api → :8000
+Uvicorn ..> Env : lit
+Uvicorn --> PG : psycopg TCP :5432\nlecture/écriture
+Uvicorn --> Pdf : lecture/écriture
+PG --> Vol : persiste
+Eval --> Uvicorn : invoke chat graph + DeepEval
+Uvicorn --> Jev : HTTPS
+Uvicorn --> OR : HTTPS
+Uvicorn --> EmbN : HTTPS
+@enduml

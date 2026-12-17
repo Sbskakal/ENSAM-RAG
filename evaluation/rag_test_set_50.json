@@ -1,0 +1,652 @@
+[
+  {
+    "id": "rag-001",
+    "input": "What two mechanisms are proposed to stabilize Deep Q-learning?",
+    "expected_output": "Experience replay (replay buffer) and fixed Q-targets (a target network with fixed weights).",
+    "context": [
+      "16 \nRAMCHOUN    cours  DRL          2026/2027 \nDeep Q-learning \n1 . A p p r o x i m a t i o n d e \nf o n c t i o n s & D e e p \nR L \n \nLoss : MSE optimisée par descente de gradient stochastique \n \nDeux problèmes (principaux) pouvant amener à diverger : \n            - Correlation entre les échantillons \n            - Targets/labels non stationnaires \n \nDeux solutions proposées pour le Deep Q-Learning (Mnih et Al. 2015) \nPour stabiliser l’apprentissage (Triade Mortelle ) \n              - Experience replay (replay buﬀer): Mémoire de rejeu \n              - Fixed Q-targets (Réseau cible  avec w fixe)"
+    ],
+    "expected_source_ids": [
+      "11:c:15"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-002",
+    "input": "What are the main contributions of the proposed platelet subpopulation methodology?",
+    "expected_output": "They include automated clustering hyperparameter selection for quality or stability, PMCRS for selecting Leiden resolution using modularity and cluster sizes, showing how granularity affects detected group differences, and subpopulation-level analysis of localized morphological and textural differences.",
+    "context": [
+      "workflow is described in Section 2. The new contributions of this work are as follows: \n1. A clustering framework with automated hyperparameter selection to maximize the clustering \nquality or stability across data splits. \n2. Parsimonious Multi-Criteria Resolution Selection (PMCRS), a framework that selects the \nresolution hyperparameter of Leiden clustering from the modularity and the sizes of the resulting \nclusters, favoring substantial clusters over fragmentation into tiny communities. \n3. A demonstration that the clustering granularity determines whether the differences between the \ntwo groups are detected in the subpopulation composition or in the individual morphological and \ntextural features. \n4. A subpopulation-level analysis that reveals localized morphological and textural differences \nbetween the two groups, several of which are not detected when all platelets are analyzed \ntogether without clustering, confirmed by repeating the analysis with randomly shuffled group"
+    ],
+    "expected_source_ids": [
+      "12:c:12"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-003",
+    "input": "What pooled accuracy did the Opus reader achieve across the 2,270 questions?",
+    "expected_output": "68.4%, with a patient-level bootstrap 95% confidence interval of 65.7–71.0%.",
+    "context": [
+      "Table 1. Pooled accuracy on 2,270 questions (%), with patient-level bootstrap 95% CIs.\nOpus reader\nOpus blind,\ngrouped\nOpus blind,\nisolated\nCT-CHAT\nPooled\n68.4 (65.7–71.0)\n60.9 (57.9–64.0)\n59.0 (56.3–61.8)\n49.7 (46.9–52.6)\nSonnet / Haiku / Qwen\njuror alone\n66.9 / 67.4 / 71.7\n60.4 / 60.1 / 63.5\n58.5 / 57.8 / 63.8\n51.2 / 51.0 / 41.7\nTable 2. Paired comparisons on the same 2,270 questions. Gains are computed from unrounded counts, so they can\ndiffer by 0.1 from differences of the rounded accuracies in Table 1.\nComparison\nGain, points (95% CI)\nQuestions won vs lost\nExact 𝑝\nOpus reader −Opus blind, grouped (access to the\nCT viewer)\n+7.4 (5.6 to 9.3)\n306 vs 137\n6 × 10−16\nOpus reader −Opus blind, isolated\n+9.3 (7.3 to 11.4)\n365 vs 153\n5 × 10−21\nOpus blind, grouped −isolated (other questions)\n+1.9 (0.1 to 3.7)\n200 vs 157\n0.03\nOpus blind, grouped −CT-CHAT\n+11.2 (9.0 to 13.4)\n439 vs 185\n9 × 10−25\nOpus reader −CT-CHAT\n+18.6 (16.3 to 20.9)\n569 vs 146\n9 × 10−60\n≤25%\nn = 810\n25–50%\nn = 510\n50–75%"
+    ],
+    "expected_source_ids": [
+      "13:c:13"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-004",
+    "input": "Where were the largest displacements in the glioma finite-element model concentrated?",
+    "expected_output": "Within and around the tumor bulk, with deformation gradually decreasing into the surrounding brain parenchyma.",
+    "context": [
+      "The finite element analysis produced a spatial map of dis-\nplacement magnitudes across the patient-specific tumor–brain\nmodel (Fig. 4). Maximal displacements were localized within\nand around the tumor bulk, with deformation gradually taper-\ning into surrounding parenchyma. Regions adjacent to peri-\ntumoral edema exhibited intermediate displacement, whereas\nareas farther from the lesion remained mechanically stable.\nThis gradient reflects the characteristic mass effect of gliomas,\nin which localized tumor expansion induces heterogeneous\nmechanical loading of neighboring brain tissue. The finite\nelement analysis revealed heterogeneous displacement patterns\nwithin the tumor–brain system. The largest deformations were\nconcentrated around the tumor core and tapered gradually\ninto the surrounding parenchyma. This gradient illustrates the\ncharacteristic mass effect induced by gliomas, where local\ntumor expansion exerts uneven mechanical loading on adja-"
+    ],
+    "expected_source_ids": [
+      "14:c:34"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-005",
+    "input": "How was the dataset split for the mouse brain MRI segmentation experiments?",
+    "expected_output": "It was split at the subject level: 14 subjects (152 slices) for training, 2 subjects (22 slices) for validation, and 4 subjects (44 slices) for testing.",
+    "context": [
+      "and repetition time (TR) were 6.7 ms and 350 ms, respectively,\nwhereas T2-weighted images were acquired with a TE of 10\nms and a TR of 2,500 ms.\nTo ensure a fair evaluation and avoid data leakage between\nanatomically similar slices from the same subject, we per-\nformed subject-level splitting and used a fixed split across all\nexperiments. There were 14 subjects (152 slices) for training, 2\nsubjects (22 slices) for validation, and 4 subjects (44 slices) for\ntesting. All images and masks were resized to 256 × 256 and\nconverted to single-channel grayscale inputs. Data loading was\nimplemented using a separate paired masked original dataset\nclass for the SSL pretraining stage and a paired image mask\ndataset class for supervised training. A fixed random seed was\nused for reproducibility.\nWe compare two approaches, a standard UNet architecture\ntrained from scratch using labeled data [3] and a UNet-style\nself-supervised learning framework with a two-stage training\nstrategy [12]."
+    ],
+    "expected_source_ids": [
+      "15:c:8"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-006",
+    "input": "What rate-distortion trade-off is reported when comparing ZSHSI-INR K12 and K24?",
+    "expected_output": "K12 and K24 have different rate-distortion trade-offs across datasets; K12 performs particularly well on Jasper Ridge and Cuprite, and retaining more principal components does not necessarily improve reconstruction quality and may increase bitrate.",
+    "context": [
+      "overlapping bitrate ranges, ZSHSI-INR achieves higher PSNR than Cool-Chic, with particularly large gains on\nICVL, Pavia University, and Cuprite. It also generally outperforms Gaussian-splatting-based methods, except at\nlow bitrates on Jasper Ridge, where LoR-SGS and LR-GS achieve higher PSNR, and on Cuprite, where LoR-\nSGS performs better. To obtain bitrate ranges overlapping with ZSHSI-INR, we adjust the network widths and\nquantization settings of HINER and HINER++ rather than using their default configurations. Within these ranges,\nZSHSI-INR generally achieves higher PSNR, although HINER outperforms K24 at low bitrates on Jasper Ridge.\nFinally, K12 and K24 exhibit different rate-distortion trade-offs across the datasets, with K12 performing particularly\nwell on Jasper Ridge and Cuprite. This suggests that retaining more principal components does not necessarily\nimprove reconstruction quality and may increase bitrate. Detailed quantitative PSNR results for each dataset and"
+    ],
+    "expected_source_ids": [
+      "16:c:32"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-007",
+    "input": "How many visual tokens are used per slice, and how is one token described?",
+    "expected_output": "There are 784 tokens per slice (28 × 28). Each token is the sum of five embeddings: image-patch, three-dimensional pixel coordinates, mean patch coordinate, role, and descriptor embeddings.",
+    "context": [
+      "28 × 28 = 784 tokens per slice. A token is the sum of five embeddings: an embedding of the image \npatch, computed by a modality-specific input layer; an embedding of the three-dimensional \ncoordinates x𝑃(𝑖, 𝑗) of all 64 pixels of the patch; an embedding of the mean coordinate of the patch; \na role embedding (input or query); and a descriptor embedding. Because the second embedding"
+    ],
+    "expected_source_ids": [
+      "17:c:70"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-008",
+    "input": "How are the attention weights for salient and background feature spaces defined in the symmetric choice?",
+    "expected_output": "They are defined as αs = 1 + α for salient features and αb = 1 − α for background features, shifting the feature distributions in opposite directions.",
+    "context": [
+      "the two distributions.\nWe particularly consider αs = 1 + α and αb = 1 −α\nas the symmetric choice of attention weights for salient and\nbackground feature spaces that leads to the feature distribution\nshifting in opposite directions. Then, a closed-form expression\nfor the value of α can be derived in terms of β as follows.\n(1 + β)d = ((1 + α)µs −(1 −α)µb)2 + ((1 + α)σs−\n(1 −α)σb)2 + 2(1 + α)σs(1 −α)σb(1 −ρs,b)\n(13)\nAlthough the mean and standard deviation of the feature\ndistribution are altered after being multiplied by a factor,\nthe correlation coefficient between the distributions remains\nunaffected. By simplifying further, we obtain a quadratic\nequation in terms of α :\nα2[(µs + µb)2+(σs + σb)2 −2σsσb(1 −ρs,b)]\n+ 2α[(µ2\ns −µ2\nb) + (σ2\ns −σ2\nb)] −βd = 0\n(14)\nThus,\nα = −Z +\np\nZ2 + βdLd\nLd\n(15)\nwhere Z = (µ2\ns −µ2\nb) + (σ2\ns −σ2\nb)\nand Ld = (µs + µb)2 + (σs + σb)2 −2σsσb(1 −ρs,b).\nWe could not pursue the other solution for α by using the"
+    ],
+    "expected_source_ids": [
+      "18:c:27"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-009",
+    "input": "Which paper is listed as reference [12] in the retinal OCT bibliography?",
+    "expected_output": "R. Zeghlache et al., “Deep learning for retinal degeneration assessment: A comprehensive analysis of the MARIO challenge” (2025).",
+    "context": [
+      "[12] R. Zeghlache et al., “Deep learning for retinal degeneration as-\nsessment: A comprehensive analysis of the MARIO challenge,”\narXiv:2506.02976v3, 2025, doi: 10.48550/arXiv.2506.02976.\n[13] L. Pan and X. Chen, “Retinal OCT image registration: Methods and\napplications,” IEEE Rev. Biomed. Eng., vol. 16, pp. 307–318, 2023, doi:\n10.1109/RBME.2021.3110958.\n[14] J. Andresen, J. Ehrhardt, C. von der Burchard, A. Tatli, J. Roider, H.\nHandels, and H. Uzunova, “FluidRegNet: Longitudinal registration of\nretinal OCT images with new pathological fluids,” in Proc. Mach. Learn.\nRes., vol. 250, pp. 48–60, 2024."
+    ],
+    "expected_source_ids": [
+      "19:c:83"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-010",
+    "input": "What happened to the detectability of simulated microcalcifications after downsampling to 371 × 442 pixels?",
+    "expected_output": "The detectability index fell to between −0.03 and 0.30, and the share of lesions meeting the Rose detection threshold fell from 32% to 0%.",
+    "context": [
+      "to 0.30 at 371 × 442 pixels; the share of these lesions, seeded near the Rose detection\nthreshold (d′ ≥4), that cleared it fell from 32% to 0%. The signal of these lesions is\ntherefore lost at 163,982 pixels, a resolution at which amplitude encoding needs 136 times\nthe executable depth.\nThe two requirements do not meet for amplitude encoding. No resolution\nallows an amplitude-encoded quantum convolutional network both to run within a near-\nterm depth budget and to preserve lesion detectability. This is a resource calculation on\nmeasured image dimensions, following the published paper’s methodology; it identifies\nwhere encoding research must deliver for quantum models to reach mammography.\nAngle encoding trades depth for width. It is shallow but needs one qubit per\npixel: 262,144 qubits at 512×512, and 6.8 million for a hospital mammogram.\nFigure 1 shows the measured transpilations with the fitted law and the published"
+    ],
+    "expected_source_ids": [
+      "20:c:13"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-011",
+    "input": "How many multi-resolution feature tables does the NPC model use, and what are their resolutions?",
+    "expected_output": "It uses four feature tables with resolutions nk ∈ {16, 32, 64, 128}.",
+    "context": [
+      "Multi-resolution feature tables. The spatial latents of a subject are four tables T (k) ∈RC×(nk/2+1)×nk×nk\nwith C = 4 channels and nk ∈{16,32,64,128}. Their nodes form regular lattices over the folded bounding\nbox of the cohort’s brain masks, 72.5 × 191 × 144 mm; the extent along x is half that of the brain, so the\nlattice needs nk/2 + 1 nodes there. Table 1 lists the node spacing of each level. A level contributes to the\ntrilinear interpolation of its eight nodes around the folded position,\nu(k)(r) =\n∑\nδ ∈{0,1}3\nwδ\n F(r)\n\u0001\nT (k)\u0002\ni(F(r))+δ\n\u0003\n∈RC,\n(9)\nwhere i(·) is the lattice cell containing the position and wδ the trilinear weights of its corners. This is the\nmulti-resolution encoding of Instant-NGP [26] with every level stored densely instead of hashed: the finest\nfolded level has 1.06 M nodes, which is affordable per subject, and dense storage removes hash collisions. A\nsingle shared table modulated by the code performed worse in preliminary runs, so the parameters that carry"
+    ],
+    "expected_source_ids": [
+      "21:c:23"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-012",
+    "input": "For which nodule group does ReViCT show its largest AUROC gain over NV-FT?",
+    "expected_output": "For LIDC nodules smaller than 6 mm, where ReViCT reaches 0.946 compared with 0.795 for NV-FT.",
+    "context": [
+      "parisons by nodule size. The AUROC gain over NV-FT is\nlargest for small nodules (0.946 versus 0.795 for LIDC nod-\nules below 6 mm), whereas ReViCT and NV-FT both reach\n0.955 on LIDC nodules of at least 10 mm. This suggests\nthat local inspection helps reveal small nodules, while of-\nfering less benefit for larger nodules that NV-FT can already\ndiscern.\n5"
+    ],
+    "expected_source_ids": [
+      "22:c:32"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-013",
+    "input": "What display gamma values are given for SDR displays?",
+    "expected_output": "The SDR transfer characteristic is a power law; its display gamma is 2.4 in BT.1886 and about 2.2 for sRGB.",
+    "context": [
+      "Table 1 gives the transfer characteristic and the point gamma of three kinds of display. The transfer\ncharacteristic of an SDR display is a power law.\nIts exponent γd, the display gamma, is 2.4 in\nBT.1886 [5] and about 2.2 for sRGB [6]. Without a black level the point gamma equals the display\ngamma at every pixel value. With a black level, in the form of BT.1886, the point gamma falls from\nnear the display gamma at white to zero at black. HDR content commonly uses PQ [7], which encodes\nabsolute luminance up to 10 000 cd/m2 and has no parameters, or HLG [8], which depends on the\npeak luminance through its system gamma γs and on the black level through its black level lift β.\nFigure 1 draws five such characteristics and their point gammas.\n3\nThe constants as thresholds\nTake one patch of an image on the display. Let Li be the luminance of its pixel i, and let ¯L = E[L]\nbe the mean luminance of the patch. The contrast pattern of the patch is the relative deviation of the"
+    ],
+    "expected_source_ids": [
+      "23:c:12"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-014",
+    "input": "What problem does the signed expressed–private opinion model investigate?",
+    "expected_output": "It investigates which private influences can be uniquely identified from noiseless expressed-opinion observations when both networks, individual parameters, and private initial opinions are unknown.",
+    "context": [
+      "3\nmissible models generating the same public trajectories, does\na given private edge always exist, and does it always carry the\nsame sign?\nWe study a signed expressed–private opinion model in\nwhich private and expressed influence weights are normal-\nized by row. The layers can differ in their edges, signs, and\nweights. Given noiseless expressed opinions, which private\ninfluences do these observations uniquely determine when\nboth networks, the individual parameters, and the private ini-\ntial opinions are unknown?\nEliminating the private states\ngives an exact second-order recurrence for the expressed opin-\nions. Once its coefficients are identified, at most two param-\neter assignments remain at each node. A candidate assign-\nment must account for both the first public update and the\nsubsequent evolution using the same private initial opinion.\nWe derive a necessary and sufficient condition for this agree-\nment.\nComparing the assignments that survive determines"
+    ],
+    "expected_source_ids": [
+      "25:c:16"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-015",
+    "input": "According to the cited ESA MASTER-8 population model, approximately how many objects larger than 10 cm are in orbit?",
+    "expected_output": "Approximately 68,450 objects larger than 10 cm.",
+    "context": [
+      "catalog around 47,280 objects, of which only about 15,800 are working satellites [1, 2]. The rest consists of abandoned\nhardware and fragments, and this count covers only objects large enough to be routinely tracked. ESA’s MASTER-8\npopulation model (reference population February 2026) puts the population above 10 cm at roughly 68,450 objects, the\n1−10 cm band at about 1.5 million, and the 1 mm−1 cm band on the order of 230 million; total on-orbit mass now\nexceeds 17,400 tonnes. These numbers grow on their own. In calendar year 2024 alone, fragmentation events generated\nmore than 3,000 newly cataloged fragments, and ESA’s annual space environment report projects that collision rates\nwill grow exponentially if current behaviour continues [3]. Figure. 1 shows a cumulative estimate of the listed space\ndebris above the threshold size crossing LEO, based on population statistics up to February 2026."
+    ],
+    "expected_source_ids": [
+      "26:c:4"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-016",
+    "input": "What probability distribution is used for the number of added authors in the minimal model?",
+    "expected_output": "The number of added authors is modeled with a Poisson distribution.",
+    "context": [
+      "II B, our model is deliberately minimal: the reference pa-\nper, the protected author as well as the re-added authors\nare drawn uniformly at random, and the number of added\nauthors is Poisson-distributed, following hence one of the\nsimplest, most common probability distributions to work\nwith.\nHere we collect evidence in our data for the extensions\ndiscussed in the main text. Every statistic is computed\nwith the same function on the data and on 50 simulated\ncorpora at the best fit, so that any bias of the measure-\nment affects both equally.\nA.\nChoice of the reference paper\nOne of the major assumptions for our model to work is\nthe fact that every past paper is equally probable to be\nthe reference of the one created in each time-step. This\nis considered like this because there is no proper way of\nknowing the actual reference of a modified paper, and\nwe construct all of our summary statistics under this key\npremise.\nTo study whether there is a significant influence of"
+    ],
+    "expected_source_ids": [
+      "27:c:93"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-017",
+    "input": "What are the three populations in the giant-AI-swarm intervention model?",
+    "expected_output": "One cooperating platform and two non-cooperating platforms.",
+    "context": [
+      "Three equal populations: one cooperating platform and two non-cooperating.  f: rate within a platform.  ε: rate to each other platform.\nIntervention starts before giant AI swarm formation (T < t0) and stays in force. Dashed: no intervention. Blue: with intervention.\nPlatform intervention\nWeak between-platform coupling: ε < f\nStrong between-platform coupling: ε > f\n1  Remove within-platform\nlinks\nOn the cooperating platform.\nBetween-platform links remain.\nt * =\n2\nf + ε + √(f + ε)2 + 8ε2\n2  Remove links posted on\nthe cooperating platform\nLinks posted elsewhere that point\nto this platform remain.\nt * =\n2\nf + ε + √(f + ε)2 + 8η2ε2\n3  Shut down bad-actor\ncommunities on the\ncooperating platform\nRemove them and all their links.\nt * =\n1\nf + ε\nAll three interventions delay giant AI swarm formation. The surviving connections still sustain it.\nG: fraction of the original AI agent population in the giant AI swarm.  t0 = 1/(f + 2ε).  All six plots use the same axes."
+    ],
+    "expected_source_ids": [
+      "28:c:77"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-018",
+    "input": "What normalized instability value is reported for the square and ring lattices at N = 100 and p = 2?",
+    "expected_output": "Both reach the numerical floor: 6.6 × 10⁻¹⁸ for the square lattice and 4.5 × 10⁻¹⁸ for the ring lattice.",
+    "context": [
+      "When every distinct pair\nof states has separation D, this becomes I = D(1 −1/Ω2),\nwith Ω2\n=  P\nk v2\nk\n\u0001−1.\nFor classes with internal spread,\nthe total variance includes the within-class contribution (SM,\nSec. III D).\nIV.\nLATTICES AND EMBEDDING DIMENSION\nAt N = 100 and p = 2, the square and ring lattices reach\nthe numerical floor of the relaxation (I = 6.6 × 10−18 and\n4.5×10−18, respectively). An Erd˝os–Rényi (ER) network [50]\nwith the same N and E as the ring gives I = 0.126 (SM,\nFig. S4 and Table S3). The dimensional sweep shows why\nwe must measure stress and spread separately. For the open\nd = 3, N = 125 lattice, increasing p from three to four low-\ners the median stress by 1.81% and raises I from the floor to\n2.30 × 10−4. Among the first 100 starts at p = 4, the three\nlabeled states have occupancies 35, 33, and 32 and form a\nsingle orbit under lattice automorphisms, which persists un-\nder gradient correction and increased solver limits (Fig. 1 and"
+    ],
+    "expected_source_ids": [
+      "29:c:9"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-019",
+    "input": "Why do the authors say that following neighborhoods through only two time points is insufficient?",
+    "expected_output": "Two time points are too few to show which places grow together over time.",
+    "context": [
+      "2\ninteracting places in urban growth, few existing stud-\nies have followed neighborhoods through more than two\npoints in time [23], which is too few to show which places\ngrow together.\nThe dependence of places on one another is also used to\ndefine the city itself. Functional definitions delimit cities\nand regions by grouping areas that are strongly linked by\nhuman movement or communication [24, 25], such that\na city is itself a set of interacting places and its bound-\nary follows from the relations between pairs of places.\nComparisons of cities, such as those that identify regu-\nlarities in how urban outputs scale with population and\nin human mobility [26–28], therefore require measures of\nthe relations between places that are defined identically\nin every city, as the universality of such comparisons de-\npends heavily on how cities are delimited [29].\nIn principle, commuting and mobility data could pro-\nvide such measures, as they show interdependencies be-\ntween places directly."
+    ],
+    "expected_source_ids": [
+      "30:c:7"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-020",
+    "input": "How many modules does the standard map equation identify when all links are observed in the illustrated LFR network?",
+    "expected_output": "It identifies 7 modules when 100% of links are observed.",
+    "context": [
+      "8\np = 1: 100% of links observed\n(a)\nStandard map equation\n7 modules\np = 0.5: 84% of links observed\n(b)\n7 modules\np = 0.3: 78% of links observed\n(c)\n12 modules\n(d)\nRegularized map equation\n7 modules\n(e)\n7 modules\n(f )\n11 modules\n(g)\nLossy map equation, λ = 1.9\n7 modules\n(h)\n4 modules + 1 unresolved module\n(i)\n2 modules + 2 unresolved modules\nFIG. 3.\nIncompletely observed communities in an LFR network.\nAll links of the two protected communities are\nobserved, and the other five are observed incompletely. The columns show p = 1, 0.5, and 0.3 (100 %, 84 % and 78 % of all\nlinks observed), and the rows show the standard map equation (a–c), the regularized map equation (d–f), and the lossy map\nequation at λ = 1.90 (g–i). The protected communities are marked by a darker ring and keep their colors in every panel. Gray\nnodes are unresolved.\ncompletely observed communities, the methods that clus-\nter every node do well at p = 0.5 (AMI 0.83–0.94) but fall"
+    ],
+    "expected_source_ids": [
+      "31:c:43"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-021",
+    "input": "What does assumption (A1) require of the adjacency matrix?",
+    "expected_output": "The adjacency matrix must be irreducible and have zero diagonal entries, corresponding to a connected network without self-loops.",
+    "context": [
+      "i , X∗\nj ), i̸ = j, are nonnegative.\nAssumption (A1) is equivalent to a connected network without self-loops, which is a standard as-\nsumption. Assumption (A2) is equivalent to considering a stable equilibrium of the dynamics that\napproaches a bifurcation as u increases. This is the situation that studies of EWSs usually consider.\nAssumption (A3) states that pairwise interaction between nodes is positive at equilibrium. We find\nthat various dynamical systems for population dynamics, gene regulation, epidemiology, and ecology\nin the literature satisfy this requirement; see Appendix C for examples. Assumptions (A2) and (A3)\ntogether imply that −J is an invertible M-matrix.\n5"
+    ],
+    "expected_source_ids": [
+      "32:c:19"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-022",
+    "input": "How much does METAL reduce total time spent (TTS) in the reported traffic-management results?",
+    "expected_output": "METAL reduces overall TTS by 31.6%.",
+    "context": [
+      "over all on-ramps and at the mainline origin.\nmainline densities closer to the critical density for maximum throughput, recognisable by\nthe uniformly lower values in Fig. 4(b) and (c). Table 1 supports this observation, with the\nmaximum mainline density dropping from 165.1 to below 40 veh/km/lane and the mean\nspeed ¯v increasing from 20.8 to about 75 km/h. While storing vehicles temporarily on\nthe on-ramps increases the time spent in virtual queues from 120.9 to over 400 veh h, the\nachieved reduction in VHT on the mainline from 799.9 to about 222 veh h outweighs this\nincrease, lowering the overall TTS by 19.4 % for ALINEA and 31.6 % for METALINE.\nBoth controllers, without a maximum queue length being specified, leave on-ramp 1\npractically unmetered as shown in Fig. 4(f).\nSince ALINEA only reacts to density\ndeviations from the set point immediately downstream of its own merge, the earliest\nand strongest metering action is applied to on-ramp 3, which feeds the already heavily"
+    ],
+    "expected_source_ids": [
+      "33:c:74"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-023",
+    "input": "Which distributions are fitted to within-burst interevent times in the online-games analysis?",
+    "expected_output": "Exponential, lognormal, and Weibull distributions are fitted and compared with the empirical complementary cumulative distribution.",
+    "context": [
+      "A Captains Mode\nB Ranked All Pick\nC All Pick\nD Single Draft\nE Random Draft\n20\n25\nInterevent time (s)\n0\n5\n10\n15\n30\n10⁰\n10¯¹\n10¯²\n10¯³\nCCDF\n10¯⁴\n20\n25\nInterevent time (s)\n0\n5\n10\n15\n30\n20\n25\nInterevent time (s)\n0\n5\n10\n15\n30\n20\n25\nInterevent time (s)\n0\n5\n10\n15\n30\nk = 1.16, λ = 6.30\n10⁰\n10¯¹\n10¯²\n10¯³\nCCDF\n10¯⁴\n20\n25\nInterevent time (s)\n0\n5\n10\n15\n30\n10⁰\n10¯¹\n10¯²\n10¯³\nCCDF\n10⁰\n10¯¹\n10¯²\n10¯³\nCCDF\n10⁰\n10¯¹\n10¯²\n10¯³\nCCDF\nFigure 3 | CCDF for the within-burst interevent times, τ, for all game modes, with fitted exponential, lognormal, and Weibull\ndistributions. The time axis is linear. The threshold is τ < θ = 30s."
+    ],
+    "expected_source_ids": [
+      "34:c:36"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-024",
+    "input": "How does the proposed layered-airspace approach determine a UAV's speed and heading?",
+    "expected_output": "Both speed and heading are determined by altitude: speed increases linearly with altitude, while heading rotates linearly with altitude.",
+    "context": [
+      "both the heading and the speed of a UAV follow from its altitude: the speed increases linearly\nwith altitude and the heading rotates linearly with altitude. Contrary to some other approaches\nwith layers and speed or heading ranges, in this novel approach, the coupling is strict. Moreover,\nthe heading and speed change continuously, and there are no discrete layers. Under this rule, all\nUAVs at one altitude thus fly with exactly the same velocity vector and cannot conflict. UAVs\nat slightly different altitudes have only slightly different velocities, so conflicts between them\nare rare and slow. Because the heading wraps around every full turn, each heading is available\nat several altitudes, each at a higher speed. As on a road network, a UAV making a short trip\nuses a low, slow layer, while a UAV making a long trip climbs to a high, fast layer.\nThe contributions of this paper are as follows. First, we introduce the concept and give"
+    ],
+    "expected_source_ids": [
+      "35:c:5"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-025",
+    "input": "What is the estimated peer effect when co-players contributed one MU more on average in the previous round?",
+    "expected_output": "The participant contributes about 0.12 MU more in the current round (coefficient +0.118).",
+    "context": [
+      "significant (coefficient +0.118, SE = 0.059 versus 0.033\nwithout clustering, 𝑝= 0.047; Table S8): when a par-\nticipant’s co-players contributed 1 MU more on average\nin the previous round, the participant contributed about\n0.12 MU more in the current round. Its strength does not\nvary with stated endorsement of the conditional-cooperation\nitem (interaction coefficient −0.010, 𝑝= 0.776). Ignoring\nthe clustering would overstate the evidence for the peer effect\n(𝑝< 0.001 without clustering) by treating the 54 correlated\nobservations per game as if they were independent.\nTwo readings follow. First, stated conditional cooper-\nation does not predict a stronger empirical peer-tracking\neffect: participants who explicitly endorse the norm are not\ndistinguishable, behaviourally, from those who do not. Sec-\nond, the data show a small peer-tracking effect on average,\nconsistent with the model-based 𝐻peer heuristic, but the\nevidence for it is borderline. Both readings caution against"
+    ],
+    "expected_source_ids": [
+      "36:c:134"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-026",
+    "input": "What is the title of the work represented by document 37?",
+    "expected_output": "SiblingAttention: Efficient Prefill-Decode Attention Parallelism via Tensor-Vector Specialization.",
+    "context": [
+      "SiblingAttention: Efficient Prefill-Decode Attention Parallelism via Tensor-Vector Specialization\n0\n50\n100\nTensor\nutilization (%)\nLlama-3-8B\nGPT-OSS-20B\n0\n70\n140\nPrefill\nTFLOPS\n0\n50\n100\nVector\nutilization (%)\n1K\n2K\n4K\n8K\n16K\n0\n6\n12\nDecode\nTFLOPS\n1K\n2K\n4K\n8K\n16K\nContext length\nSiblingAttention\nPOD-Attention\nFigure 9. Compute unit utilization and effective attention\nthroughput of SiblingAttention and POD-Attention on\nH20 across model attention settings and context lengths.\nBy maintaining high tensor unit utilization while substan-\ntially improving vector unit utilization, SiblingAttention\nachieves peak effective prefill and decode attention through-\nputs of 131.3 and 11.1 TFLOPS, respectively, compared with\n67.2 and 5.6 TFLOPS for POD-Attention.\nThese results reveal the key source of SiblingAtten-\ntion’s performance advantage. In POD-Attention, both at-\ntention phases compete for the tensor units while leaving the\nvector units underutilized. Moreover, the short decode query"
+    ],
+    "expected_source_ids": [
+      "37:c:49"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-027",
+    "input": "What hardware platform was used to demonstrate the high-level doubly-linked-list implementation?",
+    "expected_output": "A Xilinx Zynq Ultrascale+ ZCU102 FPGA Evaluation board.",
+    "context": [
+      "The goal of this work is to enable the generation of high-assurance hardware and/or software from high-\nlevel architectural speciﬁcations expressed in SysML V2 [26], with proofs of correctness in ACL2. Thus\nfar, we have demonstrated the integration of a transpiler from Slang (the Scala-like implementation\nlanguage of HAMR [28]) to Xilinx Vitis/Vivado HLS, and have demonstrated the creation of a high-\nlevel doubly-linked list data structure hosted on the FPGA fabric of a Xilinx Zynq Ultrascale+ ZCU102\nFPGA Evaluation board, as well as successful execution of test cases for the doubly-linked list on that\nhardware [27]. The last remaining step is to provide a RAR-to-Slang translation pass in order to complete\nthe Rust-to-FPGA path.\n5\nExample: Array-Based Set\nIn this section, we present a revised version of an array-based set implementation using RAR, ﬁrst re-\nported in [10]. The arrayset implementation is based on a challenge problem formulated in SPARK,"
+    ],
+    "expected_source_ids": [
+      "38:c:23"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-028",
+    "input": "How much can vectorization improve compiler runtime between Xqv and Xqs?",
+    "expected_output": "The reported compiler runtime improvement is up to 1.4–1.7×.",
+    "context": [
+      "5.2.2\nCompilation Time. Fig. 10 shows compiler runtime broken\ndown into four phases. Between Xqv and Xqs, we observe that\nvectorization actually improves the runtime of the compiler up to\n1.4-1.7× despite additional optimization overheads. Optimizations\ncontribute negligibly to runtime, whereas llc grows linearly with\nprogram size. Since Xqv compresses the final machine instructions\ncompared to Xqs, this term is sped up significantly. The most domi-\nnant contributor is initial AST parsing of the OpenQASM3 circuit,\nbut this is because the openqasm Python library’s [68] circuit parser\nrequires a Python runtime. A C++ parser would significantly reduce\nthis overhead, yielding speedups closer to 5.5-12.4×.\n5.3\nPer-Benchmark DSEs\n5.3.1\nXqv. Fig. 11 shows per-benchmark DSE results for surface\ncode 𝑑= 11 and 15. This figure captures nearly 25,000 unique simu-\nlation configurations in total, showcasing our simulator’s capability\nto enable rapid and expansive system prototyping. Each simula-"
+    ],
+    "expected_source_ids": [
+      "39:c:68"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-029",
+    "input": "Why does Celeritas provide a second base-conversion construction using four unsigned 7-bit digits?",
+    "expected_output": "The narrower digits provide more accumulation headroom, allowing all three FP32 sums to be read from their bits for K ≤ 16, at the cost of requiring twelve products per input.",
+    "context": [
+      "ways: by the number of digit products, by GPU, and by call shape.\nSpecializing Digit Products. The construction in Section 6.2\nrequires nine FP16 products per input, but fewer products do not\nalways mean lower execution time. Even with the bit manipula-\ntions of Section 6.3, dot products longer than twelve inputs still\nrequire FP32→INT32 conversions. Celeritas therefore provides a\nsecond construction that splits each residue into four unsigned\n7-bit digits, requiring twelve products per input. Its narrower digits\nleave more accumulation headroom, so all three FP32 sums can\nbe read from their bits for 𝐾≤16. Which construction is faster\ndepends on 𝐾and on the interface’s tile size. With mma.sync, each\nMMA instruction covers 16 products of the dot product, so the\nnine- and twelve-product constructions require ⌈3𝐾/16⌉and ⌈𝐾/4⌉\ninstructions per accumulator, respectively. Celeritas uses nine prod-\nucts with mma.sync for 𝐾≥13 and twelve products below, and its"
+    ],
+    "expected_source_ids": [
+      "40:c:57"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-030",
+    "input": "Where are the full results distributed after accumulation in the described AIE array?",
+    "expected_output": "They are distributed across the rightmost column of the AIE array.",
+    "context": [
+      "resulting layer has a rectangular layout with 𝐴· 𝐶rows and 𝐵columns, as depicted in Figure 4(a).\nEach tile receives a partitioned piece of the input (Figure 4(b)) and weight (Figure 4(c)) and produces\na piece of the partial results. The partial results then travel through cascade along each row (i.e., the\nK dimension) and are accumulated as shown in Figure 4(d). After accumulation, all full results are\ndistributed across the rightmost column of the AIE array. When cascade communication between\nlayers is enabled, the input activation first enters the leftmost column and is subsequently cascaded\nto the remaining columns during the communication phase. With DMA communication, each\nkernel receives its input or sends its output directly to the destination through DMA.\n4.2\nInter-layer Communication\n4.2.1\nPattern of Direct Communication between Layers. When direct communication is enabled\nfor intermediate data, the traffic pattern between two consecutive layers depends on their spatial"
+    ],
+    "expected_source_ids": [
+      "41:c:44"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-031",
+    "input": "How is communication reliability measured in the FPGA channel experiment?",
+    "expected_output": "It is measured using word error rate (WER), the fraction of incorrectly decoded words out of 10,000 randomly generated, encoded, and transmitted payload words.",
+    "context": [
+      "and independent clock generators, and their clocks are not\nsynchronized with each other.\nFinally, we experiment with many configurations combining\ndifferent noise generators, different physical placements of R\nand T on the FPGA fabric, and different clock frequencies fT x\nof the transmitter T (MicroBlaze CPU). For every experimental\nconfiguration, we tune the θ parameter of our TDC-based\nvoltage sensor in a step-wise manner using step δ ≈14.88 ps\nas described in Section III-C.\nB. Communication Reliability and Robustness\nWe evaluate the communication reliability of the channel by\ncomputing the word error rate (WER), which is the fraction of\nincorrectly decoded words by the DAM out of 10000 randomly\ngenerated, encoded, and transmitted words as payload. WER\nis computed for different experimental configurations where\neach configuration is determined by the tuple of configuration\nparameters (PT xRx, fT x, K) ∈SP T R × Sf × SK. Parameter"
+    ],
+    "expected_source_ids": [
+      "42:c:34"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-032",
+    "input": "How can logistic noise be generated from Gaussian noise in the described hardware approach?",
+    "expected_output": "By scaling Gaussian noise with an independent random gain; the gain can be selected by an on-chip pseudorandom number generator.",
+    "context": [
+      "58–60]. In neuromorphic computing with stochastic and spiking neurons (often implemented as a variant of ∆Σ\nsampler), the general approach is designing an appropriate surrogate function to replace the ill-conditioned derivative\nof the Heaviside function with a smooth surrogate [61, 62]. One such surrogate the boxcar approximation of the\nbell-shaped logistic gradient (f(x)(1−f(x)), where f(x) is a sigmoid) has been a popular and reliable heuristic choice.\nUnder the analog inherent or generated Gaussian noise, SAWY-estimate yields a well-structured surrogate. Logistic\nnoise can be generated by scaling Gaussian noise with an independent random gain [63]. When the Gaussian standard\ndeviation follows a scaled Kolmogorov-Smirnov distribution, the resulting scale mixture is logistic [63]. In hardware,\nrandom gain selection can be driven by on-chip pseudo-random number generator [64]."
+    ],
+    "expected_source_ids": [
+      "43:c:42"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-033",
+    "input": "How many compute tiles are used in the described accelerator architecture?",
+    "expected_output": "Four compute tiles are used.",
+    "context": [
+      "FP32 FMA lanes among gate processing, local triangular\ninversion, and FP32 state updates. Each of the four local\ninverse controllers holds its coefficients and inverse results in\ndedicated FP32 registers and accesses the shared lanes through\noperand selection and result routing. A separate scalar lane\ncomputes gate prefix products.\nB. Computation Mapping\nGEMM uses OS mode, with the four tiles processing inde-\npendent output regions. Within each tile, the subarrays are"
+    ],
+    "expected_source_ids": [
+      "44:c:13"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-034",
+    "input": "By what percentages does the proposed encoder reduce LUT utilization relative to SelConst-FFT?",
+    "expected_output": "It reduces LUT utilization by 18.83% at P = 32 and 33.42% at P = 64.",
+    "context": [
+      "by 18.83% at P = 32 and 33.42% at P = 64. The larger\nreduction at P = 64 follows from sharing one MRMT unit as\nthe number of parallel kernels increases, whereas SelConst-FFT\nreplicates coefficient-processing logic in each kernel.\nThe proposed syndrome circuit and encoder have identical\nLUT and FF counts because they use the same fixed IFFT,\nshared MRMT, accumulation, and final FFT structure. For\nsyndrome computation, VMD uses fewer LUTs at P = 32,\nwhile the proposed circuit uses fewer at P = 64. Compared\nwith GenMul-FFT and SelConst-FFT, the proposed encoder\nand syndrome circuit use more FFs because of the registers\nbetween processing stages.\nFor Chien search, the proposed architecture supplies one\nGray-updated coefficient vector to all fixed FFT kernels."
+    ],
+    "expected_source_ids": [
+      "45:c:59"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-035",
+    "input": "What sensing modality is the cited work on human walking estimation based on?",
+    "expected_output": "Radar, specifically human-walking radar signatures and micro-Doppler-related analysis.",
+    "context": [
+      "Human walking estimation with radar\nIEE Proc.–Radar, Sonar Navig., vol. 150, no. 5, pp. 356–365,\nOct. 2003.\n[8]\nY. Li, Z. Liu, and X.-P. Zhang\nPhysics-informed diffusion model for complex-valued radar sea\nclutter generation\nIEEE Signal Process. Lett., vol. 32, pp. 2629–2633, 2025.\n[9]\nB. Erol, S. Z. Gurbuz, and M. G. Amin\nGAN-based synthetic radar micro-Doppler augmentations for\nimproved human activity recognition\nIn Proc. IEEE Radar Conf., Boston, MA, USA, 2019.\n[10]\nI. Alnujaim, D. Oh, and Y. Kim\nGenerative adversarial networks to augment micro-Doppler\nsignatures for the classification of human activity\nIn Proc. IEEE Int. Geosci. Remote Sens. Symp., Yokohama,\nJapan, 2019.\n[11]\nI. Alnujaim, D. Oh, and Y. Kim\nGenerative adversarial networks for classification of micro-\nDoppler signatures of human activity\nIEEE Geosci. Remote Sens. Lett., vol. 17, no. 3, pp. 396–400,\nMar. 2020.\n[12]\nV. C. Chen\nThe Micro-Doppler Effect in Radar, 2nd ed. Boston, MA, USA:\nArtech House, 2019.\n[13]"
+    ],
+    "expected_source_ids": [
+      "46:c:63"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-036",
+    "input": "How is a standard-cell layout accepted in the AION flow?",
+    "expected_output": "A cell is accepted only after it passes deterministic, offline DRC, LVS, and routability checks; acceptance does not depend on the LLM's own judgment.",
+    "context": [
+      "often means extending the generator itself. AION is also tied to\nits technology, but that dependence is limited to a short PDK\ndescription and a small set of primitives in the layout API\n(layers, contacts, vias, and the cell template). Porting AION\nto a new PDK means rewriting these primitives. The agent’s\ndrawing strategies and the verification flow stay the same. The\nLLM agent draws each layout with these primitives, and a cell\nis accepted only after it passes deterministic, offline DRC,\nLVS, and routability checks. Whether a cell counts as verified\nnever depends on the LLM’s own judgment.\nLLMs and agents in EDA. LLMs have been used to\ngenerate and evaluate RTL [1], [2], adapted to chip-design\nknowledge and EDA scripting [4], and used as agents that or-\nchestrate EDA tools [5]. Closest to our work, Ho and Ren [17]\nplace an LLM in the standard-cell layout loop: with ReAct\nprompting, the model generates device-clustering constraints"
+    ],
+    "expected_source_ids": [
+      "47:c:16"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-037",
+    "input": "What is the reported range of improvement for the memory system on fabricated crosspoint memories?",
+    "expected_output": "The reported improvement is 2.7–4.2×.",
+    "context": [
+      "Haoran Wang, Jie Ren, and Nazek El-Atab\ntoken, 2.7–4.2× with the parameters of fabricated crosspoint\nmemories and 2.3–4.6× on three other GPUs. On public re-\nquest traces, a cell needs at most 1.1×107 writes in five years,\nthe order demonstrated for arrays.\nAcknowledgments\nThe authors used Claude (Anthropic) to check the text for\ngrammatical errors; for the code, it was used mainly for\ncode review and for writing scripts. The authors checked all\ncontent and take full responsibility for it.\nReferences\n[1] Liu He, Fuyao Zhou, Cheng Peng, Shunan Dong, Ziming Zhang,\nHuazhong Yang, Yongpan Liu, Guowei Zhang, and Hongyang Jia.\n2026. SHyLA: 3D-Stacked NVM-DRAM Hybrid LLM-Inference Archi-\ntecture Exploiting Data and Memory Heterogeneity. In Proceedings\nof the ACM/IEEE International Symposium on Computer Architecture\n(ISCA). IEEE, Piscataway, NJ, USA, 654–670. https://doi.org/10.1109/\nisca66397.2026.00058\n[2] Brian M. Rogers, Anil Krishna, Gordon B. Bell, Ken Vu, Xiaowei Jiang,"
+    ],
+    "expected_source_ids": [
+      "48:c:66"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-038",
+    "input": "How does the described flight-control policy relate to the aircraft's classical autopilot?",
+    "expected_output": "The policy operates above the autopilot and composes maneuvers from modes, while stabilization remains with the aircraft's control augmentation and model-based outer loops.",
+    "context": [
+      "with one policy per maneuver. Safety and the role of\nclassical control have also been addressed: Jiang et al. [8]\npretrained a stall-recovery policy offline from pilot data\nbefore online fine-tuning, and Jiao et al. [22] used RL to\naugment, rather than replace, a classical antiskid braking\ncontroller. Learning-based navigation for unmanned aerial\nvehicles has been reported in [23], and a broad survey\nof RL in aviation is given in [24]. In most of these\nstudies, the policy either acts at the actuator level or\nspecializes to a single maneuver. The present work places\nthe policy above an autopilot, so that one policy composes\nmaneuvers from modes while stabilization remains with\nthe control augmentation of the aircraft and the model-\nbased outer loops, in the spirit of [22].\n2"
+    ],
+    "expected_source_ids": [
+      "49:c:13"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-039",
+    "input": "What type of control law is developed to track leaders with unknown time-varying velocities?",
+    "expected_output": "A bearing-only control law is developed for tracking leaders with unknown time-varying velocities.",
+    "context": [
+      "this rigidity acquisition scheme, a bearing-only control law is then developed to track leaders with unknown time-varying\nvelocities, thereby extending existing local formation tracking results to a global setting. The simulation results verify the\neffectiveness of the proposed control law.\nKey words: Bearing-only control; Bearing rigidity; Communication-free formation; Formation control; Multi-agent systems.\n1\nIntroduction\nBearing-only formation control, which complements the\nposition-, displacement-, and distance-based control\nschemes [1], relies exclusively on inter-agent bearings\nobtainable from onboard cameras or sensor arrays [2,3],\nthereby obviating the need for both inter-agent com-\nmunication and distance measurements [3,4]. The foun-\ndation of this control scheme is bearing rigidity [4], a\nproperty characterizing whether inter-agent bearings\ncan determine a unique formation configuration. Built\non this property, bearing-only formation control has"
+    ],
+    "expected_source_ids": [
+      "50:c:2"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-040",
+    "input": "At which bus is recovery certified infeasible for the station-driven charging duty, and what is the reported overload ratio?",
+    "expected_output": "At bus 18, with a reported overload ratio (OR) of +6.1%.",
+    "context": [
+      "Three results carry the section. First, the station-driven duty \nis recoverable at buses 27 and 16 but certified recovery-\ninfeasible at the voltage-limited bus 18 (OR = +6.1%): an \nordinarily specified fast-charging station lands inside the band \nwhere the certificate discriminates by location. Second, the \ncontrolled  .2   h duty e hibits all three  or flo  \noutcomes across the buses: at bus 27 it passes the screen with \nmargin and is confirmed by the AC benchmark; at bus 18 it \nfails the monitored-set screen, which certifies recovery \ninfeasibility within the analytical screening model; the AC \nbenchmark confirms the same verdict; and at bus 16 it passes \nthe monitored-set screen by 0.5% while failing the AC-\ncorrected chec  ( .21  vs.  .00    h). The bus-16 case is \nreported precisely because it is marginal: voltage enters the \nbinding set there, the trigger (14) fires, and the AC-corrected \nvalue—not the screen value—governs acceptance. Third, at \nthe \n .0   h \nduty,"
+    ],
+    "expected_source_ids": [
+      "51:c:45"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-041",
+    "input": "What two benefits of the sampling design are highlighted in the theorem discussion?",
+    "expected_output": "The inter-sampling time has a positive lower bound, excluding Zeno behavior, and the result also allows either eventual absence of attacked transmission instants or a bounded inter-sampling interval after a finite time.",
+    "context": [
+      "exponential stabilization with the desired decay rate ζ.\nProof. See Appendix VI-E.\n■\nRemark 9: Theorems 2 and 3 show the effectiveness of our\ndesigns (19) and (20). More precisely, according to 1) and 3) in\nTheorem 2, a satisfactory sampling sequence can finally be obtained\nfor control: 1) means that the inter-sampling time has a positive\nlower bound, which excludes the Zeno behavior; Moreover, 3)\nmeans that at least one of the following is true:\na) No transmission after T0 will be attacked, or\nb) Whenever a sampling instant after T1 is attacked, the system’s\nreaction is fast enough (namely, the next sampling interval is\nno greater than ¯∆time units) to offset the sampling failure.\nEither a) or b) above ensures sufficiently many successful trans-\nmissions after a certain period of time. As for 2) in Theorem 2,\nit means that the gain choice will finally converge to some Kik0\nwhich satisfies inf D(ξ) < ˜Bd(Kik0 ). This is exactly the condition"
+    ],
+    "expected_source_ids": [
+      "52:c:37"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-042",
+    "input": "How much lower is the tracking error of the learned propofol-delivery controller than that of the delay-aware multiple-model UKF?",
+    "expected_output": "Its tracking error is 19% lower.",
+    "context": [
+      "maintenance, where its tracking error is 19% lower than that\nof a delay-aware multiple-model unscented Kalman filter. The\npatient’s covariates remove about half of its advantage; the rest\nlies in tracking potency changes and combined model errors.\nAn ablation shows that starting the policy from the classical\nKalman-filter-plus-LQR design is not the source of the gain: a\nnetwork trained without it does as well, if less reliably. Explicit\ndelay models remain better under long monitor delays.\nI. INTRODUCTION\nClosed-loop propofol delivery guided by the bispectral\nindex (BIS) has been studied for two decades, from PID\nand rule-based controllers tested in patients [1]–[3] to robust\nand model-predictive designs [4], [5] and reinforcement\nlearning [6], [7]. It is a compact benchmark for control\nunder uncertainty: a positive, saturating input; a Wiener plant\n(linear pharmacokinetics, PK, followed by a static Hill map)\nwhose parameters vary several-fold between patients and"
+    ],
+    "expected_source_ids": [
+      "53:c:1"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-043",
+    "input": "What variational identity is used to express log Eπ[exp(g)]?",
+    "expected_output": "It equals the supremum over σ absolutely continuous with respect to π of Eσ[g] − KL(σ ∥ π), with the supremum attained at a distribution proportional to exp(g)π.",
+    "context": [
+      "Proposition 4.7) states that for a probability measure π and a bounded measurable g,\nlog Eπ\n\u0002\nexp(g)\n\u0003\n= sup\nσ≪π\nn\nEσ[g] −KL(σ ∥π)\no\n,\nwith the supremum attained at σ ∝exp(g)π. With π = πref and g = η∗r, the maximizer is ση∗, so\nη∗Eσ[r]−KL(σ ∥πref) ≤η∗Eση∗[r]−ε for every σ ≪πref. Hence every σ with KL(σ ∥πref) ≤ε\nsatisfies η∗Eσ[r] −ε ≤η∗Eσ[r] −KL(σ ∥πref) ≤η∗Eση∗[r] −ε, i.e. Eσ[r] ≤Eση∗[r].\nA.2. Proof of Theorem 3\nWrite\nh(σ) = −\nZ\nC\nσ(c) log σ(c) dc\n= −\nZ\nC\nσ(c) log σ(c)\nπref(c) dc −\nZ\nC\nσ(c) log πref(c) dc\n= −KL(σ ∥πref) −Eσ\nh\nlog πrefi\n.\nDefine Z =\nR\nC exp(βr(x, c)) dc, which gives log πref = βr(x, c) −log Z and\n−Eσ\nh\nlog πrefi\n= −Eσ [βr(x, c)] + log Z,\n−Eπref\nh\nlog πrefi\n= −Eπref [βr(x, c)] + log Z.\nSince h(πref) = −Eπref\n\u0002\nlog πref\u0003\n, we combine to\n−Eσ\nh\nlog πrefi\n= h(πref) −(Eσ [βr(x, c)] −Eπref [βr(x, c)]) ,\nand the result (6) follows.\n14"
+    ],
+    "expected_source_ids": [
+      "54:c:48"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-044",
+    "input": "How does increasing the opportunity cost of delayed computing capacity affect the optimized infrastructure plan?",
+    "expected_output": "Transmission additions decline, co-located generation investment increases, and the energization timeline falls from 7 years to 3 years as the opportunity cost rises from $1M/MW-year to $15M/MW-year.",
+    "context": [
+      "opportunity cost, waiting for transmission is relatively inex-\npensive, and the optimized plan relies more heavily on grid\nreinforcement. As cP rises, transmission additions decline and\nco-located generation investment increases. The higher on-site\ncapital and operating costs are offset by serving valuable com-\nputing capacity earlier. The timeline for energization reduces\nto 3 years from 7 years as cP increases from $1M/MW-year\nto $15M/MW-year, which supports the central hypothesis: the\nhigher the opportunity cost the developer places on unserved\nservice, the more the economics favor faster energization using\non-site resources over cost-minimal transmission expansion.\nBackup capacity remains comparatively stable versus cP . As\nit supplies a role that is activated in stressed states, the main\nresponse to a higher value of early operation is substitution\nbetween slow transmission and faster co-located generation.\nC. Developer conservatism for transmission delay"
+    ],
+    "expected_source_ids": [
+      "55:c:40"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-045",
+    "input": "What happened during preliminary plant test E0 at the 3-second mark?",
+    "expected_output": "The heater was switched on at 100%, pump N1 at 75% (about 247 ml/min mean flow), and pump N2 at 100%, with the product in diversion.",
+    "context": [
+      "4.2. Tests performed\nThe identification relies on the tests of Table 4. The first, the preliminary test E0, started\nfrom the plant at rest at ambient temperature, with about 2–2.5 L of water in tank A according\nto the operator and SOL3 closed. At 3 s the heater was switched on at 100 %, N1 at 75 %\n(247 ml/min mean flow rate) and N2 at 100 %, with the product in diversion; at 423 s the\nproduct switched to forward flow, at 452 s the heater was switched off and at 900 s the pumps\nwere stopped, with the product in diversion and free cooling until 2325 s. The log, recorded\nwith the SCADA from the browser, contains 1753 instants in 2325 s: 24.6 % of the seconds are\nmissing, in gaps of 1 to 3 s evenly distributed. For simulation, the inputs are brought onto a\n1 s grid by holding the last row; the four switchings fall on instants with a measurement. The\nquantization noise is about 0.09 ◦C RMS. E0 served to choose the model structure and showed\nwhich coefficients it could not determine."
+    ],
+    "expected_source_ids": [
+      "56:c:32"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-046",
+    "input": "What does Theorem 1 establish for aggregating two consecutive time periods?",
+    "expected_output": "Under its stated assumptions, replacing two adjacent non-boundary periods with one aggregated period preserves the optimal objective value of the linear program.",
+    "context": [
+      "state sT remains free but bounded.\nIII. NECESSARY AND SUFFICIENT CONDITIONS FOR\nEXACTNESS\nTheorem 1 provides necessary and sufficient conditions\nfor exact aggregation of two consecutive time periods, so\nthe aggregated and full-scale models have the same optimal\nobjective value. Corollary 1 extends this to consecutive blocks.\nTheorem 1: Assume model (1) is feasible and admits a\nprimal–dual optimum. Consider two adjacent, nonboundary\nperiods t, t + 1 ∈T to be replaced by a single period k.\nThe aggregated LP has the same optimal objective value as\nthe full LP if and only if there exists an optimal dual solution\nof the full model satisfying\nλt = λt+1,\nγt+1 = γt+2.\n(6)\nProof: Sufficiency. Let x ∈{p, pc, pd, pns} denote a\npower-variable, with the construction applied to each generator\ng when x = p. If (6) holds, an optimal aggregated solution\nis obtained by duration-weighted averaging of the original\noptimal xt over the two periods and retaining st and st+2."
+    ],
+    "expected_source_ids": [
+      "57:c:8"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-047",
+    "input": "What is the robot's task in the maze-escape case study?",
+    "expected_output": "A differential-drive robot starts from a random pose in a 3 × 6 m maze and must leave through one of five exits within 200 stages.",
+    "context": [
+      "A. Experimental setup\nA differential-drive robot starts at a random pose in a 3×6 m\nmaze as shown in Figure 2. The robot aims to leave the maze\nthrough one of five exits within a horizon of T = 200 stages.\nThe reward consists of an escape reward, a reward for progress\ntoward the exit, a penalty for each stage the robot spends in\nthe maze, and a penalty for changes of the input. A collision\noccurs when the robot comes within δc = 0.1 m to a wall. The\nsafety rate is the fraction of episodes without a collision.\nThe uncertainty comes from the actuation. The inputs of the\nrobot are the wheel inputs (pright, pleft), which determine its\nlinear and angular velocities as follows.\nv = Rw\n2\n krightpright + kleftpleft\u0001\n,\nω = Rw\nW\n krightpright −kleftpleft\u0001\n,\nwhere Rw is the wheel radius, W is the axle width, and kleft\nand kright are the left and right wheel gains. In practice, the\nwheel gains vary between motors and the floor surfaces. To"
+    ],
+    "expected_source_ids": [
+      "58:c:26"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-048",
+    "input": "How does SMC-U compare with the greedy G-U baseline in the reported error metric?",
+    "expected_output": "SMC-U's error is 20.6% lower than G-U's; the reported ratio is 0.794.",
+    "context": [
+      "yet started, which no path can observe.\nTABLE II\nSMC-U’S ERROR E RELATIVE TO EACH BASELINE\nPooled (90 missions)\nPer current type (30 each)\nSMC-U vs. Ratio (95% interval) Wins Eddies Random\nStraight\nSMC-S\n1.007 (0.986–1.027)\n41\n1.038\n1.002\n0.981\nSW-180\n0.911 (0.884–0.937)\n74\n0.933\n0.877\n0.924\nG-U\n0.794 (0.775–0.815)\n86\n0.756\n0.734\n0.903\nGV\n0.808 (0.786–0.830)\n90\n0.815\n0.829\n0.780\nBP\n0.761 (0.740–0.782)\n90\n0.759\n0.761\n0.763\nGeometric mean, over the same held-out missions, of the ratio of SMC-U’s E to the\nbaseline’s; below 1 favors SMC-U.\n0\n1\n2\n3\n4\n5\n6\nmission time (h)\n0.000\n0.015\n0.030\n0.045\nmean RMSE (rel. to c0)\n(b) 30-min forecast\n0.000\n0.015\n0.030\n0.045\nmean RMSE (rel. to c0)\n(a) Map now\nProposed (SMC-U)\nHand-tuned split (SMC-S)\nSweep, then watch (SW-180)\nGreedy, same target (G-U)\nGreedy, current variance (GV)\nBoustrophedon (BP)\nFig. 2. Mean RMSE of the concentration estimate over G across 90 held-out\nmissions (30 per current type), every 15 min: (a) the map now; (b) the 30-"
+    ],
+    "expected_source_ids": [
+      "59:c:29"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-049",
+    "input": "What longitudinal disturbance is applied to the leader in the four-vehicle platoon example?",
+    "expected_output": "A longitudinal disturbance of 6 m/s is applied to the leader during 35 s < t < 40 s.",
+    "context": [
+      "headings of the vehicles are selected as [𝑥1(0), ⋯, 𝑥4(0)]⊤=\n[0, −11, −21, −41]⊤m, [𝑦1(0), ⋯, 𝑦4(0)]⊤= [9, 8.5, 8, 7.5]⊤\nm, with 𝜙𝑖= 0 and 𝑙= 0.1 m.\nThe desired longitudinal spacing is set to 10 m, yielding\n𝑋𝑓= [0, 0, −10, 0, −20, 0, −30, 0]⊤. A longitudinal exter-\nnal disturbance of 𝜁= 6 m∕s is applied to the leader during\n35 s < 𝑡< 40 s to assess the robustness and string stability\nof the proposed controller. Assumption I is satisfied for the\nconsidered scenario. The controller gain is selected as 𝑘=\n−1, satisfying the gain condition of Theorems 1 and 2.\nRaghvendra Kaushik and Arnab Dey: Preprint submitted to Elsevier\nPage 9 of 12"
+    ],
+    "expected_source_ids": [
+      "60:c:51"
+    ],
+    "category": "single_document_lookup",
+    "should_abstain": false
+  },
+  {
+    "id": "rag-050",
+    "input": "What happens to the material's polarization domains as the electric field increases?",
+    "expected_output": "Nano-domains merge into macrodomains and align with the field direction, increasing polarization magnitude; at still higher field, most domains coalesce into the R4+[1-11] phase before electrical breakdown.",
+    "context": [
+      "electric field increased, nano-domains merged into macrodomains and aligned with the \nfield direction, increasing polarization magnitude (Figure 2a-c). Finally, most domains \nin the material coalesced into the R4+[1-11] phase, with polar magnitude reaching its \nmaximum. Further increasing the electric field results in electrical breakdown. The field \nis then gradually withdrawal. The 50% discharged polar states of material show good \nreversibility both in terms of macroscopic performance and on the nano/micro level, \nconfirming the origin of the high η of x = 0.16.  \nThe low η and high remanent polarization of pristine NN are mainly results of the \nferroelectricity (FE)/antiferroelectricity (AFE) competition, evidenced by the opening \nof bipolar P-E loop and the corresponding current-field loop (Figure S3, Supporting \nInformation). Reducing FE stability minimized remanence and energy loss, leading to \nenhanced η, as demonstrated by composition- and field-dependent performance (Figure"
+    ],
+    "expected_source_ids": [
+      "61:c:14"
+    ],
+    "category": "multi_fact_lookup",
+    "should_abstain": false
+  }
+]

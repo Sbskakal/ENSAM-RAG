@@ -1,0 +1,66 @@
+@startuml
+title 4. Sequence Diagram — Chat / RAG Workflow (POST /chat/stream)
+' NOTE : la page du PDF est vide à l'image ; reconstitué à partir du texte du PDF.
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor "Utilisateur" as U
+participant "React\nChatPage" as UI
+participant "FastAPI\n/chat/stream" as API
+participant "Chat Graph\n(LangGraph)" as G
+participant "JevDecisionClient\n(OpenRouter)" as Jev
+participant "Rewrite / Smalltalk\nLLM" as RLLM
+participant "Embeddings\nprovider" as Emb
+database "PostgreSQL +\npgvector" as DB
+participant "Chat LLM" as LLM
+
+U -> UI : Saisit une question
+UI -> API : POST /chat/stream (message,\nhistory, top_k=10, history_id)
+API -> API : Vérifie JWT +\npropriété de l'historique
+API -> DB : Charge les 10 derniers messages
+API --> UI : SSE start (human message sauvegardé)
+API -> G : invoke(question, history, top_k=10)
+G -> G : guard — regex\ngreetings / small talk
+
+alt Message = greeting pur (regex)
+  G -> RLLM : smalltalk_reply()
+  RLLM --> G : réponse courte
+else Pas un greeting
+  G -> Jev : judge(message, history)
+  Jev --> G : [needs_context, conversational]\nprobabilités (seuil 0,5)
+  alt conversational = true
+    G -> RLLM : smalltalk_reply()
+    RLLM --> G : réponse courte
+  else conversational = false
+    G -> G : prepare — route et\nbesoin de rewrite
+    opt rewrite nécessaire (metadata cue ou history + needs_context)
+      G -> RLLM : rewrite_query(question, history)
+      RLLM --> G : standalone_query + filtres\n(filière, année, encadrant, auteur)
+    end
+    alt Route metadata (filtre explicite)
+      G -> DB : SQL search_documents(filters)
+      DB --> G : documents → chunks
+    else Route rag
+      G -> Emb : encode(standalone_query)
+      Emb --> G : vecteur requête
+      G -> DB : pgvector top-k=10 (cosine)
+      DB --> G : chunks + distances
+    end
+    G -> Jev : grade(question, passages)
+    Jev --> G : relevant, sufficient, citation
+    alt sufficient = true
+      note over G : passages relevant\ntransmis au générateur
+    else sufficient = false
+      G -> G : abstain (réponse no-context)
+    end
+  end
+end
+
+API --> UI : SSE meta (route, standalone_query, sufficient)
+API -> LLM : build_chat_messages +\nstream(question, relevant, history)
+LLM --> API : tokens
+API --> UI : SSE token (delta)
+API -> DB : INSERT answer message + citation
+API --> UI : SSE done (answer_message,\nresults, history_id)
+UI --> U : Rendu Markdown + KaTeX +\ncartes sources
+@enduml

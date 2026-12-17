@@ -1,0 +1,51 @@
+@startuml
+title 6. State Diagram — Chat Decision Pipeline
+' NOTE : la page 6 du PDF est vide à l'image. Ce diagramme est reconstitué à partir des
+' branches (alt / opt) de la séquence du chat. À vérifier contre chat_graph.py.
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F6FF
+  BorderColor #4B4FB5
+}
+
+[*] --> Guard : message reçu
+
+state Guard : regex greetings / small talk
+state Judge : Jev judge(message, history)\n[needs_context, conversational]\nseuil 0,5
+state Smalltalk : smalltalk_reply()\nréponse courte
+state Prepare : route et besoin de rewrite
+state Rewrite : rewrite_query(question, history)\nstandalone_query + filtres
+state SelectRoute <<choice>>
+state MetadataSearch : SQL search_documents(filters)\ndocuments → chunks
+state RagSearch : encode(standalone_query)\npgvector top-k=10 (cosine)
+state Grade : Jev grade(question, passages)\nrelevant, sufficient, citation
+state SufficientCheck <<choice>>
+state Generate : build_chat_messages + stream\n(question, relevant, history)
+state Abstain : abstain\nréponse no-context
+state Persist : INSERT answer message + citation\nSSE done
+
+Guard --> Smalltalk : greeting pur
+Guard --> Judge : pas un greeting
+
+Judge --> Smalltalk : conversational = true
+Judge --> Prepare : conversational = false
+
+Prepare --> Rewrite : rewrite nécessaire\n(metadata cue ou history + needs_context)
+Prepare --> SelectRoute : pas de rewrite
+Rewrite --> SelectRoute
+
+SelectRoute --> MetadataSearch : route metadata\n(filtre explicite)
+SelectRoute --> RagSearch : route rag
+
+MetadataSearch --> Grade
+RagSearch --> Grade
+
+Grade --> SufficientCheck
+SufficientCheck --> Generate : sufficient = true
+SufficientCheck --> Abstain : sufficient = false
+
+Smalltalk --> Persist
+Generate --> Persist
+Abstain --> Persist
+Persist --> [*]
+@enduml

@@ -1,0 +1,999 @@
+\documentclass[12pt,a4paper]{report}
+
+% ----------------------------------------------------------------------------
+% Packages
+% ----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+% ----------------------------------------------------------------------------
+% Styles
+% ----------------------------------------------------------------------------
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{primary}{HTML}{3B4CCA}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{red!60!black},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=2,
+  captionpos=b,
+  extendedchars=true
+}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{RAG ENSAM Université}
+\fancyhead[R]{Rapport de projet}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\textbf{Rapport de projet}\\[0.4cm]
+\Large RAG ENSAM Université\\[0.2cm]
+\large Système de recherche documentaire augmentée par génération (RAG)\\
+avec couche de décision Jev, ingestion PDF et interface web}
+\author{Projet PFE -- ENSAM Université}
+\date{\today}
+
+\begin{document}
+
+% ============================================================================
+% Page de garde
+% ============================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Large \textbf{ENSAM Université}}\\[0.3cm]
+{\large Projet de fin d'études / système d'information documentaire}\\[2cm]
+
+\rule{\linewidth}{1pt}\\[0.4cm]
+{\Huge \textbf{Rapport de projet}}\\[0.4cm]
+{\LARGE \textbf{RAG ENSAM Université}}\\[0.3cm]
+{\large Assistant documentaire basé sur le Retrieval-Augmented Generation,}\\
+{\large la classification Jev et le stockage vectoriel pgvector}\\[0.4cm]
+\rule{\linewidth}{1pt}\\[2cm]
+
+\begin{minipage}{0.75\linewidth}
+\centering
+\textit{Ce rapport décrit l'architecture, le modèle de données, le pipeline
+d'ingestion des PDF, le pipeline conversationnel RAG avec prise de décision
+Jev, l'interface web, la sécurité et les résultats d'évaluation du système.}
+\end{minipage}
+
+\vfill
+{\large \today}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ============================================================================
+% Résumé
+% ============================================================================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Le projet \textbf{RAG ENSAM Université} est un assistant documentaire qui
+répond aux questions des utilisateurs à partir d'un corpus de mémoires et
+d'articles scientifiques indexés en PDF. Il combine :
+
+\begin{itemize}
+  \item une ingestion automatique des PDF (validation, déduplication, OCR,
+        extraction des métadonnées, découpage en \emph{chunks} et calcul
+        d'embeddings) ;
+  \item une recherche hybride : recherche vectorielle pgvector sur les chunks
+        et recherche SQL exacte sur les métadonnées des documents ;
+  \item une couche de décision fondée sur le modèle typé \textbf{Jev}
+        (\code{typesafe/jev-1.14}), qui classe les messages, note la pertinence
+        des passages et choisit la source à citer ;
+  \item un pipeline conversationnel \emph{LangGraph} qui enchaîne garde de
+        salutation, jugement Jev, réécriture de requête, récupération,
+        graduation et génération avec citation persistée ;
+  \item une interface web React (Vite + Tailwind) et une API FastAPI sécurisée
+        par JWT, adossées à PostgreSQL 18 + pgvector.
+\end{itemize}
+
+Le rapport présente l'architecture globale, le schéma de base de données, les
+deux workflows principaux (ingestion et conversation), les choix de sécurité,
+et les résultats d'une évaluation \emph{DeepEval} sur un jeu de 30 questions.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\textbf{RAG ENSAM Université} is a document assistant answering user questions
+over an indexed corpus of research papers. It combines automatic PDF
+ingestion, pgvector semantic retrieval, exact SQL metadata lookup, a Jev
+typed-decision layer, a LangGraph conversation pipeline and a React/FastAPI
+web stack backed by PostgreSQL 18 + pgvector.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+\chapter{Introduction}
+% ============================================================================
+
+\section{Contexte et problématique}
+
+Les bibliothèques universitaires contiennent des centaines de mémoires et
+d'articles PDF. Retrouver une information précise (formule, méthode,
+encadrant, auteur, année, filière) demande un effort de lecture important.
+Un assistant \emph{Retrieval-Augmented Generation} (RAG) répond en langage
+naturel en s'appuyant sur les passages réellement présents dans les documents.
+
+Le projet répond à trois besoins :
+
+\begin{enumerate}
+  \item \textbf{Indexation fiable} : ingérer des PDF variés (natifs ou scannés),
+        éviter les doublons et enrichir leurs métadonnées ;
+  \item \textbf{Réponses traçables} : chaque réponse doit citer un document,
+        une page et des métadonnées vérifiables ;
+  \item \textbf{Pipeline maîtrisé} : des décisions simples (salutations,
+        pertinence des passages, choix de la citation) sont déléguées à un
+        modèle typé plutôt qu'à un modèle de chat générateur.
+\end{enumerate}
+
+\section{Objectifs}
+
+\begin{itemize}
+  \item Fournir une API REST/SSE sécurisée et une interface web complète
+        (chat, historique, administration) ;
+  \item Ingestion en arrière-plan avec suivi de statut
+        (\code{waiting}, \code{running}, \code{indexed}, \code{error}) ;
+  \item Répondre en streaming tout en conservant les messages et citations en
+        base ;
+  \item Basculer automatiquement entre recherche vectorielle et recherche
+        métadonnées selon des filtres explicites ;
+  \item Rester \emph{fail-open} : une panne du modèle de décision ne doit
+        jamais bloquer la conversation.
+\end{itemize}
+
+\section{Périmètre du document}
+
+Le rapport couvre : l'architecture générale, le modèle de données, le pipeline
+d'ingestion, le pipeline conversationnel (avec la classification Jev mise à
+jour), l'interface, la sécurité, les tests et l'évaluation.
+
+% ============================================================================
+\chapter{Choix technologiques}
+% ============================================================================
+
+\section{Stack technique}
+
+\begin{table}[H]
+\centering
+\caption{Technologies utilisées dans le projet}
+\begin{tabular}{p{3cm}p{5cm}p{6cm}}
+\toprule
+\textbf{Couche} & \textbf{Technologie} & \textbf{Rôle} \\
+\midrule
+Frontend & React 19, Vite, Tailwind CSS, lucide-react, react-router-dom &
+Interface web, rendu Markdown/KaTeX, streaming SSE \\
+Backend & Python, FastAPI, uvicorn, Pydantic v2 &
+API REST, dépendances JWT, contrats de données, tâches de fond \\
+Orchestration & LangGraph & Graphe d'ingestion et graphe de décision chat \\
+LLM / décision & OpenRouter (Qwen, Jev \code{typesafe/jev-1.14}) &
+Réécriture, génération, classification typée \\
+Embeddings & sentence-transformers ou Qwen3-Embedding-8B via OpenRouter &
+Vecteurs des chunks et des requêtes \\
+Base de données & PostgreSQL 18 + pgvector (HNSW cosinus) &
+Métadonnées, historiques, citations, chunks vectorisés \\
+Stockage fichiers & Dépôt disque \code{pdf/<sha256>.pdf} &
+Fichiers PDF originaux \\
+Sécurité & JWT (HS256), pgcrypto (bcrypt) &
+Authentification, contrôle de rôle, hachage des mots de passe \\
+Tests \& évaluation & pytest, DeepEval &
+Tests unitaires backend, évaluation du RAG \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Justification des choix}
+
+\begin{itemize}
+  \item \textbf{pgvector plutôt qu'une base vectorielle externe} : un seul
+        serveur PostgreSQL suffit pour les données relationnelles et les
+        vecteurs ; les transactions restent atomiques et le déploiement est
+        simplifié.
+  \item \textbf{Jev pour les décisions} : le modèle renvoie des réponses
+        typées (\code{noul}, \code{choice}) au lieu de texte libre, ce qui
+        rend les seuils et la validation déterministes.
+  \item \textbf{Modèle de chat pour la réécriture} : Jev ne génère pas de
+        prose ; la réécriture d'une question et l'extraction de filtres
+        nécessitent un modèle de chat classique.
+  \item \textbf{Séparation ingestion / conversation} : deux graphes LangGraph
+        distincts, partageant la même table \code{chunks} et le même modèle
+        d'embeddings.
+\end{itemize}
+
+% ============================================================================
+\chapter{Architecture générale}
+% ============================================================================
+
+\section{Vue d'ensemble}
+
+Le système comporte trois couches principales et des services externes :
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, minimum width=3.2cm,
+              minimum height=1.1cm, font=\small},
+  arr/.style={-Stealth, thick},
+  node distance=0.8cm
+]
+\node[box, fill=blue!10] (fe) {Frontend React\\Vite + Tailwind};
+\node[box, fill=green!10, right=1.4cm of fe] (api) {Backend FastAPI\\routers + services};
+\node[box, fill=orange!10, right=1.4cm of api] (db) {PostgreSQL 18\\+ pgvector};
+\node[box, fill=purple!10, below=1.1cm of api] (llm) {OpenRouter / APIs\\LLM + embeddings + Jev};
+\node[box, fill=gray!10, below=1.0cm of fe] (pdf) {Disque\\\code{pdf/*.pdf}};
+
+\draw[arr] (fe) -- node[above,font=\scriptsize] {HTTP /api/*} (api);
+\draw[arr] (api) -- node[above,font=\scriptsize] {SQL} (db);
+\draw[arr] (api) -- node[right,font=\scriptsize] {HTTPS} (llm);
+\draw[arr] (api) -- node[left,font=\scriptsize] {lecture PDF} (pdf);
+\end{tikzpicture}
+\caption{Architecture en couches du système.}
+\end{figure}
+
+Le frontend appelle uniquement le backend (via le proxy Vite qui retire le
+préfixe \code{/api}). Le backend est le seul à parler à PostgreSQL, au disque
+et aux services externes.
+
+\section{Organisation du backend}
+
+\begin{table}[H]
+\centering
+\caption{Modules principaux du backend}
+\begin{tabular}{p{4.2cm}p{10cm}}
+\toprule
+\textbf{Fichier} & \textbf{Responsabilité} \\
+\midrule
+\code{main.py} & Assemblage FastAPI : CORS, routeurs, \code{/health} \\
+\code{config.py} & Lecture des variables d'environnement (base, LLM, Jev, embeddings) \\
+\code{deps.py} & Connexion DB, création/vérification JWT, dépendances utilisateur/admin \\
+\code{schemas.py} & Contrats Pydantic des requêtes et réponses \\
+\code{routers/auth.py} & \code{POST /login}, \code{GET /me} \\
+\code{routers/users.py} & CRUD administrateur des utilisateurs \\
+\code{routers/documents.py} & CRUD documents, \code{POST /add}, \code{/add/bulk}, fichiers PDF \\
+\code{routers/ingestion.py} & Upload, statut, réindexation, métadonnées, suppression \\
+\code{routers/chat.py} & \code{POST /chat} et \code{POST /chat/stream} (SSE) \\
+\code{routers/histories.py} & Historiques, messages, édition/suppression, citations orphelines \\
+\code{services/documents.py} & Validation, stockage PDF, enregistrement, suppression \\
+\code{services/ingestion.py} & Lancement du graphe d'ingestion et gestion des statuts \\
+\code{rag/graph.py} & Graphe LangGraph d'ingestion (PDF $\to$ chunks $\to$ pgvector) \\
+\code{rag/chat\_graph.py} & Graphe de décision conversationnel \\
+\code{rag/decision.py} & Client Jev : \code{judge}, \code{grade}, \code{classify\_filiere} \\
+\code{rag/rewrite.py} & Prompt et validation de la réécriture de requête \\
+\code{rag/store.py} & Accès table \code{chunks} : recherche vectorielle et SQL \\
+\code{rag/llm.py}, \code{rag/embeddings.py} & Fournisseurs LLM et embeddings \\
+\code{rag/chat.py} & Prompt système de réponse et génération \\
+\code{rag/validation.py}, \code{rag/metadata.py} & Validation PDF, métadonnées \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Points d'entrée API}
+
+\begin{longtable}{p{4.5cm}p{9.5cm}}
+\caption{Endpoints principaux de l'API.}\\
+\toprule
+\textbf{Endpoint} & \textbf{Description} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Endpoint} & \textbf{Description} \\
+\midrule
+\endhead
+\code{GET /health} & Vérification de disponibilité \\
+\code{POST /login} & Authentification, renvoie un JWT et le profil \\
+\code{GET /me} & Profil de l'utilisateur courant \\
+\code{POST /chat} & Réponse RAG complète (JSON) \\
+\code{POST /chat/stream} & Réponse RAG en streaming SSE \\
+\code{GET/POST /history} & Liste et création des discussions \\
+\code{PATCH/DELETE /history/\{id\}} & Renommage et suppression d'une discussion \\
+\code{GET /history/\{id\}/messages} & Messages d'une discussion avec citations \\
+\code{PATCH/DELETE /messages/\{id\}} & Édition/suppression d'un message (et suite) \\
+\code{GET/POST /admin/users} & Gestion des utilisateurs (admin) \\
+\code{GET/POST /admin/documents} & Gestion des documents (admin) \\
+\code{POST /add}, \code{POST /add/bulk} & Téléversement PDF (admin) \\
+\code{GET /documents/\{id\}/status} & Statut d'ingestion \\
+\code{POST /documents/\{id\}/reindex} & Réindexation \\
+\code{PATCH /documents/\{id\}/metadata} & Mise à jour des métadonnées \\
+\code{DELETE /documents/\{id\}} & Suppression vecteurs + ligne + PDF \\
+\bottomrule
+\end{longtable}
+
+\section{Authentification JWT}
+
+\begin{enumerate}
+  \item L'utilisateur envoie \code{email} et \code{password} à
+        \code{POST /login}. PostgreSQL vérifie le mot de passe haché
+        (pgcrypto \code{crypt}).
+  \item Le serveur crée un JWT signé en HS256 avec \code{JWT\_SECRET\_KEY} :
+        \code{sub} = identifiant utilisateur, \code{iat}, \code{exp}
+        (24 h par défaut).
+  \item Le frontend stocke le jeton dans \code{localStorage} et l'envoie dans
+        l'en-tête \code{Authorization: Bearer <token>}.
+  \item Chaque route protégée utilise \code{get\_current\_user} : vérification
+        de la signature et de l'expiration, puis rechargement de la ligne
+        \code{users} depuis la base (pour refléter suppression/changement de
+        rôle).
+  \item \code{require\_admin} vérifie ensuite \code{role == "admin"} sous
+        peine d'un code 403.
+\end{enumerate}
+
+Il n'y a pas de liste de révocation côté serveur : un jeton volé reste valide
+jusqu'à son expiration. Le mot de passe n'est jamais stocké en clair.
+
+% ============================================================================
+\chapter{Modèle de données}
+% ============================================================================
+
+\section{Tables}
+
+\begin{table}[H]
+\centering
+\caption{Tables principales de la base \code{rag\_db}}
+\begin{tabular}{p{2.4cm}p{11.5cm}}
+\toprule
+\textbf{Table} & \textbf{Colonnes importantes} \\
+\midrule
+\code{users} &
+\code{id}, \code{name}, \code{role}, \code{email}, \code{password} (hash bcrypt),
+\code{created\_at} \\
+\code{documents} &
+\code{id}, \code{name}, \code{filiere} (\code{filiere\_enum}),
+\code{encadrant}, \code{author}, \code{year}, \code{company},
+\code{status} (\code{waiting|running|indexed|error}), \code{status\_detail}
+(JSONB), \code{metadata\_mode} (\code{auto|manual}), \code{keywords},
+\code{validated}, \code{file\_path}, \code{file\_name}, \code{file\_size},
+\code{sha256}, \code{uploaded\_by}, \code{uploaded\_at} \\
+\code{chunks} &
+\code{id} (\code{"<doc\_id>:c:<n>"}), \code{document\_id}, \code{page},
+\code{content}, \code{embedding vector}, \code{sha256}, \code{indexed\_at} \\
+\code{history} &
+\code{id}, \code{titre}, \code{creation\_date}, \code{user\_id} \\
+\code{messages} &
+\code{id}, \code{id\_history}, \code{date\_creation}, \code{message},
+\code{sender} (\code{human|ai}), \code{meta\_data} (FK citation) \\
+\code{citation} &
+\code{id}, \code{document\_id}, \code{document1}, \code{filiere},
+\code{encadrant}, \code{page} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Relations}
+
+\begin{itemize}
+  \item Un \code{user} possède plusieurs \code{history} ; une \code{history}
+        contient plusieurs \code{messages} (suppression en cascade).
+  \item Un message IA pointe vers une ligne \code{citation} via
+        \code{meta\_data} ; si la citation est supprimée, le lien devient nul.
+  \item Une \code{citation} peut référencer un \code{document} (suppression :
+        \code{SET NULL}, le texte \code{document1} reste lisible).
+  \item Un \code{document} possède plusieurs \code{chunks} indexés ; les
+        métadonnées d'affichage (titre, auteur, filière, encadrant) ne sont
+        pas dupliquées dans les chunks : elles sont jointes depuis
+        \code{documents} au moment de la requête.
+\end{itemize}
+
+La table \code{chunks} utilise un index HNSW cosinus ; la distance cosinus
+(\code{<=>}) est utilisée pour classer les passages.
+
+% ============================================================================
+\chapter{Pipeline d'ingestion des documents}
+% ============================================================================
+
+L'ingestion se fait en deux temps : \emph{enregistrement} (fichier PDF +
+ligne \code{documents}) puis \emph{indexation} (graphe LangGraph).
+
+\section{Étape 1 : enregistrement du PDF}
+
+Points d'entrée : \code{POST /add}, \code{POST /add/bulk}, \code{POST /documents}.
+
+\begin{enumerate}
+  \item Lecture du fichier avec limite de taille (50 Mo par défaut) ; vide
+        ou trop grand $\Rightarrow$ erreur 422/413.
+  \item Vérification des \emph{magic bytes} : la séquence \code{\%PDF-} doit
+        apparaître dans les 1024 premiers octets.
+  \item Calcul du SHA-256 du contenu.
+  \item Recherche d'un document existant avec le même SHA-256 : doublon
+        $\Rightarrow$ erreur 409 (l'id existant est renvoyé).
+  \item Écriture atomique du PDF sur disque : \code{pdf/<sha256>.pdf}
+        (fichier temporaire puis renommage).
+  \item Insertion dans \code{documents} avec \code{status = waiting},
+        \code{metadata\_mode}, \code{sha256}, \code{file\_path}, etc.
+        La contrainte \code{UNIQUE(sha256)} protège aussi contre les courses.
+\end{enumerate}
+
+Selon le mode de métadonnées :
+\begin{itemize}
+  \item \code{manual} : l'admin fournit nom, filière, encadrant, auteur et
+        année ; le LLM ne les modifiera jamais ;
+  \item \code{auto} : les champs manquants sont complétés par le graphe
+        d'ingestion à partir du texte du PDF.
+\end{itemize}
+
+\section{Étape 2 : lancement du graphe}
+
+\code{POST /documents/\{id\}/reindex} supprime les chunks existants, remet le
+statut à \code{waiting} puis lance \code{process\_document} en tâche de fond.
+\code{POST /documents} planifie directement \code{process\_document}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 1.0cm,
+  st/.style={draw, rounded corners, align=center, font=\small,
+             minimum height=0.85cm, minimum width=3.0cm, fill=blue!8},
+  dec/.style={draw, diamond, aspect=2.2, align=center, font=\scriptsize,
+              inner sep=2pt, fill=yellow!15},
+  arr/.style={-Stealth, thick}
+]
+\node[st] (start) {START};
+\node[st, below=of start] (hash) {hash\_file\\SHA-256 + doublon ?};
+\node[st, right=2.2cm of hash] (load) {load\_text\\PyMuPDF par page};
+\node[dec, right=2.2cm of load] (scan) {moyenne\\$<$ 200 car./page ?};
+\node[st, above=0.9cm of scan] (ocr) {load\_ocr\\RapidOCR 200 dpi};
+\node[st, right=2.2cm of scan] (meta) {propose\_metadata\\LLM JSON + Jev filière};
+\node[st, below=1.2cm of meta] (split) {split\\1000 car., overlap 150};
+\node[st, below=1.2cm of split] (index) {index\\embeddings + pgvector};
+\node[st, left=2.4cm of hash] (end) {END};
+\node[st, left=2.4cm of index] (end2) {END};
+
+\draw[arr] (start) -- (hash);
+\draw[arr] (hash) -- node[above,font=\scriptsize] {non} (load);
+\draw[arr] (hash) -- node[above,font=\scriptsize] {doublon} (end);
+\draw[arr] (load) -- (scan);
+\draw[arr] (scan) -- node[above,font=\scriptsize] {oui} (ocr);
+\draw[arr] (scan) -- node[above,font=\scriptsize] {non} (meta);
+\draw[arr] (ocr) -- (meta);
+\draw[arr] (meta) -- (split);
+\draw[arr] (split) -- (index);
+\draw[arr] (index) -- (end2);
+\end{tikzpicture}
+\caption{Graphe LangGraph d'ingestion (\code{rag/graph.py}).}
+\end{figure}
+
+\section{Détail des nœuds}
+
+\begin{enumerate}
+  \item \textbf{\code{hash\_file}} : recalcule le SHA-256 et vérifie
+        \code{has\_sha256} dans \code{chunks} ; un doublon termine le graphe.
+  \item \textbf{\code{load\_text}} : \code{PyMuPDFLoader} crée un document
+        LangChain par page (numéro 0-based) ; les octets nuls sont remplacés
+        par des espaces car PostgreSQL refuse l'octet nul (0x00).
+  \item \textbf{Détection de scan} : si la moyenne de caractères par page est
+        inférieure à 200, le PDF est considéré comme scanné.
+  \item \textbf{\code{load\_ocr}} : rendu de chaque page à 200 dpi avec
+        PyMuPDF, puis reconnaissance RapidOCR sur CPU. Si le paquet OCR manque,
+        une erreur explicite est levée.
+  \item \textbf{\code{propose\_metadata}} : en mode \code{manual}, retourne
+        \code{\{\}}. En mode \code{auto}, envoie les 3 premières pages
+        (tronquées à 6000 caractères) dans des balises \code{<document>} pour
+        limiter les injections de prompt. Le LLM en mode JSON renvoie :
+        \code{title}, \code{author}, \code{year}, \code{filiere},
+        \code{encadrant}, \code{company}, \code{keywords}. La filière est
+        ensuite remplacée par le résultat de \code{classify\_filiere} si Jev
+        est activé.
+  \item \textbf{Classification Jev de la filière} :
+        \begin{itemize}
+          \item code/nom explicite sur la page de garde $\Rightarrow$ retenu ;
+          \item signal biomédical fort $\Rightarrow$ \code{UNKNOWN} ;
+          \item sinon une requête Jev avec deux questions : \code{biomedical}
+                (\code{noul}) et \code{filiere} (\code{choice} parmi les
+                descriptions des filières) ; une confiance inférieure à
+                0.6 donne \code{UNKNOWN}.
+        \end{itemize}
+  \item \textbf{\code{split}} : découpage récursif en chunks de 1000
+        caractères avec chevauchement de 150 ; les numéros de page passent en
+        base 1 pour les citations.
+  \item \textbf{\code{index}} : si aucun chunk, suppression des vecteurs
+        obsolètes et retour \code{n\_chunks = 0}. Sinon identifiants
+        \code{"<document\_id>:c:<i>"}, calcul des embeddings, puis dans une
+        même transaction :
+\begin{lstlisting}[language=SQL]
+DELETE FROM chunks WHERE document_id = %s;
+INSERT INTO chunks (id, document_id, page, content, sha256, embedding)
+VALUES (%s, %s, %s, %s, %s, %s::vector)
+ON CONFLICT (id) DO UPDATE SET ...;
+\end{lstlisting}
+\end{enumerate}
+
+Les nœuds \code{propose\_metadata} et \code{index} ont une politique de
+nouvelle tentative (3 essais).
+
+\section{Statuts d'un document}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners, align=center, font=\small,
+             minimum width=2.2cm, minimum height=0.8cm},
+  arr/.style={-Stealth, thick},
+  node distance=2.6cm
+]
+\node[st, fill=gray!15] (w) {waiting};
+\node[st, fill=blue!15, right=of w] (r) {running};
+\node[st, fill=green!15, right=of r] (i) {indexed};
+\node[st, fill=red!15, below=1.5cm of r] (e) {error};
+\draw[arr] (w) -- node[above,font=\scriptsize] {début process} (r);
+\draw[arr] (r) -- node[above,font=\scriptsize] {chunks $>$ 0} (i);
+\draw[arr] (r) -- node[left,font=\scriptsize] {doublon / aucun texte / exception} (e);
+\draw[arr] (i) to[bend left=35] node[below,font=\scriptsize] {reindex} (w);
+\draw[arr] (e) to[bend right=35] node[below,font=\scriptsize] {reindex} (w);
+\end{tikzpicture}
+\caption{Cycle de vie du statut d'un document.}
+\end{figure}
+
+\begin{itemize}
+  \item Valeur initiale à l'insertion : \code{waiting} (sauf valeur explicite
+        fournie par l'admin).
+  \item \code{process\_document} écrit immédiatement \code{running} avec
+        \code{status\_detail.stage = "starting"}.
+  \item Fin : \code{indexed} si au moins un chunk est inséré ; \code{error}
+        sinon (doublon, aucun texte exploitable, exception avec étape et
+        message dans \code{status\_detail}).
+  \item En cas d'erreur, les vecteurs éventuellement créés sont supprimés.
+  \item Seule la réindexation remet le statut à \code{waiting}.
+\end{itemize}
+
+\section{Réindexation, modification et suppression}
+
+\begin{itemize}
+  \item \textbf{Reindex} : supprime les chunks du document, statut
+        \code{waiting}, relance tout le graphe (en mode \code{auto}, les
+        métadonnées sont à nouveau proposées ; en \code{manual}, non).
+  \item \textbf{Modification de métadonnées} : mise à jour de la ligne
+        \code{documents} uniquement ; comme la recherche joint
+        \code{documents} au moment de la requête, aucun ré-embedding n'est
+        nécessaire.
+  \item \textbf{Suppression} : suppression des chunks, de la ligne
+        \code{documents} et du fichier PDF sur disque.
+\end{itemize}
+
+% ============================================================================
+\chapter{Pipeline conversationnel (RAG et Jev)}
+% ============================================================================
+
+Deux transports partagent le même graphe de décision :
+\code{POST /chat/stream} (SSE, utilisé par l'interface) et \code{POST /chat}
+(JSON, secours). Le mode \code{baseline} court-circuite toutes les décisions
+Jev : recherche vectorielle, génération, citation du premier résultat.
+
+\section{Vue d'ensemble du graphe}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 1.15cm,
+  st/.style={draw, rounded corners, align=center, font=\small,
+             minimum height=0.9cm, minimum width=2.5cm, fill=blue!8},
+  small/.style={draw, rounded corners, align=center, font=\small,
+                minimum height=0.9cm, minimum width=2.3cm, fill=green!10},
+  dec/.style={draw, align=center, font=\scriptsize, fill=yellow!15,
+              rounded corners},
+  arr/.style={-Stealth, thick}
+]
+\node[st] (start) {START};
+\node[st, below=of start] (guard) {guard\\regex salutation};
+\node[small, right=1.8cm of guard] (st1) {smalltalk\\sans recherche};
+\node[st, below=of guard] (judge) {judge (Jev, 1 requête)\\
+needs\_context\\conversational\\metadata\_query};
+\node[small, right=1.8cm of judge] (st2) {smalltalk};
+\node[st, below=of judge] (prep) {prepare\\rewrite LLM si nécessaire\\filtres};
+\node[st, below left=1.2cm and 1.0cm of prep] (rag) {route rag\\pgvector top-k};
+\node[st, below right=1.2cm and 1.0cm of prep] (meta) {route metadata\\SQL documents};
+\node[st, below=1.0cm of rag] (grade) {grade (Jev)\\passages + citation};
+\node[small, below right=0.9cm and 0.6cm of grade] (abs) {abstain\\NO\_CONTEXT};
+\node[st, below left=0.9cm and 0.0cm of grade] (gen) {generate\\LLM / streaming};
+\node[st, below=1.1cm of gen] (save) {citation + message IA\\commit};
+
+\draw[arr] (start) -- (guard);
+\draw[arr] (guard) -- node[above,font=\scriptsize] {salutation} (st1);
+\draw[arr] (guard) -- node[left,font=\scriptsize] {sinon} (judge);
+\draw[arr] (judge) -- node[above,font=\scriptsize] {conversationnel} (st2);
+\draw[arr] (judge) -- (prep);
+\draw[arr] (prep) -- (rag);
+\draw[arr] (prep) -- (meta);
+\draw[arr] (rag) -- (grade);
+\draw[arr] (grade) -- node[above,font=\scriptsize] {non suffisant} (abs);
+\draw[arr] (grade) -- node[below,font=\scriptsize] {suffisant} (gen);
+\draw[arr] (meta) -- (gen);
+\draw[arr] (gen) -- (save);
+\end{tikzpicture}
+\caption{Graphe de décision conversationnel (\code{rag/chat\_graph.py}).}
+\end{figure}
+
+\section{Étape par étape}
+
+\subsection{Garde et Jev \code{judge}}
+
+\begin{itemize}
+  \item \textbf{\code{guard}} : une expression régulière ancrée reconnaît les
+        messages composés uniquement de salutations/acquittements
+        (\emph{bonjour}, \emph{merci}, \emph{ok}, \emph{hello}, etc.). Un
+        message contenant une vraie question n'est pas considéré comme
+        small talk.
+  \item \textbf{\code{judge}} : une seule requête Jev pose trois questions
+        \code{noul} :
+        \begin{enumerate}
+          \item \code{needs\_context} : le message dépend-il des tours
+                précédents ?
+          \item \code{conversational} : est-ce uniquement un message social
+                sans question ?
+          \item \code{metadata\_query} : le message demande-t-il des
+                informations stockées dans les métadonnées de la base
+                (lister, compter ou filtrer par filière, encadrant, auteur,
+                année, entreprise) plutôt qu'un contenu technique ?
+        \end{enumerate}
+  \item Si Jev est désactivé ou en panne, les valeurs par défaut sont
+        \code{needs\_context = true}, \code{conversational = false},
+        \code{metadata\_query = false} : le chat continue (fail-open).
+  \item Si \code{conversational} est vrai, le nœud \code{smalltalk} produit
+        une réponse courte sans récupération ni citation.
+\end{itemize}
+
+\subsection{Réécriture et routage}
+
+Le modèle de chat de réécriture (et non Jev, qui ne génère pas de texte)
+n'est appelé que si :
+\begin{lstlisting}[language=Python]
+should_rewrite = (
+    rewrite_enabled
+    and rewrite_llm is not None
+    and (metadata_query or (bool(history) and needs_context))
+)
+\end{lstlisting}
+
+Le prompt système demande un JSON strict avec cinq clés :
+\code{query}, \code{filiere}, \code{year}, \code{encadrant}, \code{author}.
+La requête \code{query} est une question autonome (pronoms et ellipses
+résolus). Les filtres ne doivent jamais inventer une personne ; une valeur
+invalide ou un JSON mal formé retombe sur le message brut sans filtres.
+
+Le routage est décidé uniquement par les filtres extraits :
+\begin{lstlisting}[language=Python]
+filters = rewritten.filters()
+route = "metadata" if any(filters.get(k)
+                          for k in ("filiere", "encadrant", "author")) else "rag"
+\end{lstlisting}
+
+L'année seule ne déclenche pas la route metadata : une question comme
+\emph{« et pour 2023 ? »} reste une recherche vectorielle. L'indicateur
+\code{metadata\_query} de Jev ne route pas directement : il sert seulement à
+déclencher la réécriture.
+
+\subsection{Les deux routes}
+
+\paragraph{Route \code{rag}} :
+\begin{enumerate}
+  \item \code{store.query\_chunks(standalone\_query, n\_results=top\_k)} :
+        embedding de la requête puis tri pgvector par distance cosinus, avec
+        jointure sur \code{documents} pour récupérer titre, auteur, filière,
+        encadrant, page ;
+  \item \textbf{\code{grade}} (Jev) : une requête demande pour chaque passage
+        \code{passage\_1..N} s'il aide à répondre (\code{noul}, seuil 0.5) et
+        une question \code{citation} (\code{choice} entre \code{passage\_i} et
+        \code{none}) ;
+  \item si aucun passage n'est pertinent : nœud \code{abstain} et
+        \code{NO\_CONTEXT\_ANSWER}, sans citation ;
+  \item sinon : sous-ensemble pertinent, \code{sufficient = true},
+        \code{citation\_index} = passage choisi par Jev (ou le passage
+        pertinent le mieux noté si Jev répond \code{none} ou un choix
+        invalide) ;
+  \item en cas de panne de Jev : tous les passages sont conservés,
+        \code{sufficient = true}, citation = premier passage.
+\end{enumerate}
+
+\paragraph{Route \code{metadata}} :
+\begin{enumerate}
+  \item \code{store.search\_documents(**filters)} : requête SQL exacte sur
+        \code{documents} (égalité filière, \code{ILIKE} sur encadrant/auteur,
+        année) ;
+  \item les lignes sont converties en chunks citables
+        (\code{document\_to\_chunk}) avec titre, auteur, année, filière,
+        encadrant, page nulle ;
+  \item pas de nœud \code{grade} : \code{sufficient = bool(results)} et
+        \code{citation\_index = 0}.
+\end{enumerate}
+
+\subsection{Génération et citation}
+
+\begin{itemize}
+  \item En mode complet (\code{generate=True}), le nœud \code{generate}
+        produit la réponse à partir des passages pertinents.
+  \item En streaming, le graphe de planification s'arrête avant la génération.
+        Si une réponse planifiée existe (small talk ou abstention), elle est
+        envoyée en un seul jeton ; sinon, le LLM de chat est appelé en
+        streaming avec le prompt système de \code{rag/chat.py} (contexte
+        numéroté, historique, instruction de n'utiliser que les passages).
+  \item Une réponse vide déclenche le chemin d'erreur.
+  \item \code{\_citation\_from\_results} construit la ligne \code{citation}
+        à partir du résultat choisi (\code{document\_id}, titre,
+        \code{filiere} validée, \code{encadrant}, \code{page}) uniquement si
+        le résultat possède un titre ; sinon \code{meta\_data} reste nul.
+\end{itemize}
+
+\section{Persistance des messages}
+
+\subsection{Chemin streaming}
+
+\begin{enumerate}
+  \item Si \code{history\_id} est absent, une discussion est créée (titre =
+        question tronquée à 60 caractères).
+  \item Le message humain est inséré puis validé par un \code{commit} avant la
+        génération ; l'événement SSE \code{start} renvoie la ligne sauvegardée.
+  \item Après planification : événement \code{meta} (route, requête autonome,
+        suffisance).
+  \item Pendant la génération : événements \code{status} et \code{token}.
+  \item Fin réussie : insertion de la citation éventuelle, insertion du
+        message IA (\code{sender='ai'}, \code{meta\_data=citation\_id}),
+        \code{commit}, puis événement \code{done} contenant le message IA, la
+        citation, les résultats et les métadonnées de débogage.
+  \item En cas d'exception avant l'enregistrement de la réponse, ou si le
+        client se déconnecte : un message IA \emph{interrompu} est enregistré
+        avec \code{meta\_data = NULL} pour préserver l'alternance
+        humain $\to$ IA.
+\end{enumerate}
+
+\subsection{Chemin non streaming}
+
+\code{POST /chat} exécute le même graphe avec génération intégrée, puis
+\code{\_persist\_exchange} crée éventuellement la discussion, insère la
+citation, le message humain et le message IA. La transaction est validée à la
+fermeture de la connexion de dépendance FastAPI.
+
+\section{Suppression et édition des messages}
+
+\begin{itemize}
+  \item \code{PATCH /messages/\{id\}} (message humain) met à jour le texte et
+        supprime tous les messages suivants de la discussion ;
+  \item \code{DELETE /messages/\{id\}} supprime le message et tous ceux qui le
+        suivent ;
+  \item \code{DELETE /history/\{id\}} supprime la discussion (messages en
+        cascade) ;
+  \item ces trois opérations suppriment ensuite les lignes \code{citation}
+        devenues orphelines (\code{\_drop\_orphan\_citations}) : une citation
+        n'est supprimée que si aucun message ne la référence.
+\end{itemize}
+
+Le rafraîchissement d'une page ne déclenche jamais de suppression : il appelle
+\code{GET /history/\{id\}/messages}, en lecture seule avec jointure
+\code{LEFT JOIN citation}. Les cartes de sources immédiates
+(\code{retrieval}) sont conservées en mémoire côté client et disparaissent
+donc au rechargement, tandis que la carte de citation persistée est
+reconstruite depuis la base si \code{meta\_data} est renseigné.
+
+\section{Note sur l'évolution de la classification}
+
+Initialement, le déclenchement de la réécriture pour les questions de type
+métadonnées reposait sur une fonction de détection par mots-clés
+(\code{looks\_like\_metadata\_query}). Elle a été remplacée par la question
+Jev \code{metadata\_query}, ajoutée à la requête \code{judge} existante, sans
+requête supplémentaire. La décision de routage reste fondée sur les filtres
+explicites extraits par la réécriture.
+
+% ============================================================================
+\chapter{Interface web}
+% ============================================================================
+
+\section{Pages et composants}
+
+\begin{itemize}
+  \item \code{LoginPage} : authentification, carte sur photo de campus ;
+  \item \code{ChatPage} : liste des discussions, messages, édition/suppression,
+        rendu Markdown avec KaTeX, cartes de citation et grille de sources ;
+  \item espace administrateur : tableau de bord, gestion des utilisateurs,
+        gestion des documents (upload simple/multiple, modes
+        \code{auto}/\code{manual}, remplacement de PDF, réindexation, suivi
+        du statut), paramètres.
+\end{itemize}
+
+\section{Flux d'envoi dans le chat}
+
+\begin{enumerate}
+  \item L'utilisateur presse Entrée : un message humain temporaire et une
+        bulle IA vide sont affichés ; une requête \code{POST /chat/stream} est
+        envoyée avec les 10 derniers messages ;
+  \item à l'événement \code{start}, le message humain temporaire est remplacé
+        par la ligne sauvegardée ;
+  \item les jetons \code{token} alimentent la bulle IA ;
+  \item à \code{done}, l'interface enregistre les résultats dans un cache
+        mémoire (cartes de sources), rafraîchit la liste des discussions,
+        met à jour l'URL si une nouvelle discussion a été créée et remplace
+        les messages temporaires par les messages persistés ;
+  \item si l'appel streaming échoue (hors annulation et 401), l'interface
+        bascule sur \code{POST /chat} ;
+  \item une erreur 401 déclenche la déconnexion et la redirection vers la
+        page de connexion.
+\end{enumerate}
+
+% ============================================================================
+\chapter{Sécurité, qualité et tests}
+% ============================================================================
+
+\section{Mesures de sécurité}
+
+\begin{itemize}
+  \item \textbf{Mots de passe} : hachage bcrypt réalisé par pgcrypto
+        (\code{crypt} / \code{gen\_salt}), aucune donnée en clair ;
+  \item \textbf{JWT} : signature HS256, expiration 24 h, rechargement du
+        profil depuis la base à chaque requête ;
+  \item \textbf{Rôles} : \code{require\_admin} protège l'administration, les
+        utilisateurs, les documents et l'ingestion ;
+  \item \textbf{Isolation des données} : chaque discussion/message est
+        vérifié comme appartenant à l'utilisateur courant (404 sinon) ;
+  \item \textbf{Uploads} : contrôle taille, \emph{magic bytes} PDF, SHA-256
+        unique, écriture atomique sur disque, résolution du chemin limitée au
+        dossier \code{pdf} ;
+  \item \textbf{Injection de prompt} : le texte extrait du PDF est délimité
+        par des balises et accompagné d'une instruction d'ignorer les
+        instructions qu'il contient ;
+  \item \textbf{Requêtes SQL} : paramètres liés (\code{\%s}) pour toutes les
+        valeurs ; aucun nom de colonne fourni par l'utilisateur ;
+  \item \textbf{Fail-open} : les pannes de Jev ou du LLM de métadonnées ne
+        bloquent ni la conversation ni l'ingestion.
+\end{itemize}
+
+\section{Tests}
+
+La suite \code{pytest} couvre : graphe d'ingestion (PDF natif, OCR,
+doublon, réindexation idempotente), prompt de chat, validation PDF, helpers
+de métadonnées, parsing des décisions et comportement du graphe
+conversationnel (salutations, réécriture, route metadata, abstention,
+planification). Les tests utilisent des embeddings factices et des LLM
+factices ; aucun PostgreSQL, réseau ou téléchargement de modèle n'est
+nécessaire. À la date de rédaction, \textbf{46 tests passent}.
+
+% ============================================================================
+\chapter{Évaluation}
+% ============================================================================
+
+Un benchmark interne (\code{ensam\_rag\_benchmark\_30}, 20 cas évaluables et
+cas d'abstention, seuil 0.7) a été exécuté avec DeepEval sur le graphe de
+décision complet. Les embeddings utilisés sont Qwen3-Embedding-8B via
+OpenRouter, avec un LLM juge Qwen.
+
+\begin{table}[H]
+\centering
+\caption{Résultats globaux de l'évaluation (top\_k = 10 et top\_k = 6)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Métrique} & \textbf{top\_k = 10} & \textbf{top\_k = 6} \\
+\midrule
+Précision globale (\code{overall\_accuracy}) & 0.80 & 0.75 \\
+Précision d'abstention & 0.95 & 0.95 \\
+Retrieval hit@k & 0.875 & 0.8125 \\
+Retrieval recall@k & 0.7812 & 0.6875 \\
+Retrieval MRR & 0.6085 & 0.625 \\
+Top-1 retrieval hit & 0.50 & 0.50 \\
+Passages jugés pertinents & 0.875 & 0.8125 \\
+Citation hit & 0.6875 & 0.6875 \\
+Similarité sémantique de la réponse & 0.7397 & 0.7422 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ces résultats montrent l'apport du passage de \code{top\_k} de 6 à 10
+(hit@k et recall) et le bon taux d'abstention sur les questions hors corpus.
+Les détails et l'interface de rapport sont disponibles dans
+\code{evaluation/results/}.
+
+% ============================================================================
+\chapter{Conclusion et perspectives}
+% ============================================================================
+
+Le système \textbf{RAG ENSAM Université} fournit une chaîne complète :
+ingestion fiable des PDF, recherche hybride, réponses sourcées et persistées,
+et une couche de décision typée qui reste non bloquante en cas d'incident.
+L'architecture sépare clairement l'ingestion de la conversation tout en
+partageant le même index vectoriel et les mêmes métadonnées.
+
+Perspectives d'amélioration :
+\begin{itemize}
+  \item ajouter une révocation de jetons (blacklist ou rotation courte) ;
+  \item étendre la recherche métadonnées à une recherche par titre exact ;
+  \item évaluer le gain de la question Jev \code{metadata\_query} sur un jeu
+        de questions anglaises et françaises ;
+  \item ajouter des tests end-to-end frontend/backend avec un PostgreSQL de
+        test (pgvector) ;
+  \item exposer dans l'interface le détail de la route (\code{rag} ou
+        \code{metadata}) et de la requête réécrite.
+\end{itemize}
+
+% ============================================================================
+% Annexes
+% ============================================================================
+\appendix
+
+\chapter{Variables d'environnement principales}
+
+\begin{longtable}{p{5cm}p{8.5cm}}
+\caption{Variables d'environnement du backend.}\\
+\toprule
+\textbf{Variable} & \textbf{Signification / défaut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{Signification / défaut} \\
+\midrule
+\endhead
+\code{DATABASE\_URL} & Connexion PostgreSQL (\code{rag\_db}) \\
+\code{JWT\_SECRET\_KEY} & Clé de signature JWT (HS256) \\
+\code{ACCESS\_TOKEN\_EXPIRE\_MINUTES} & Durée de validité (1440 par défaut) \\
+\code{MAX\_UPLOAD\_MB} & Taille maximale d'un PDF (50 Mo) \\
+\code{PDF\_DIR} & Dossier des PDF (\code{pdf/}) \\
+\code{EMBEDDING\_PROVIDER} & \code{sentence}, \code{openrouter}, \code{fake} \\
+\code{EMBEDDING\_MODEL} & Modèle d'embedding (384 ou 1024 dimensions) \\
+\code{LLM\_PROVIDER} / \code{LLM\_MODEL} & Fournisseur et modèle de chat \\
+\code{DECISION\_ENABLED} & Active Jev (\code{auto} si clé OpenRouter) \\
+\code{DECISION\_MODEL} & \code{typesafe/jev-1.14} \\
+\code{DECISION\_THRESHOLD} & Seuil de pertinence Jev (0.5) \\
+\code{REWRITE\_ENABLED} / \code{REWRITE\_MODEL} & Réécriture de requête \\
+\bottomrule
+\end{longtable}
+
+\chapter{Lancement du projet}
+
+\begin{lstlisting}[language=bash]
+# Backend
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn backend.main:app --reload --port 8000
+
+# Frontend
+cd frontend
+npm install
+npm run dev
+
+# Tests
+python -m pytest -q
+\end{lstlisting}
+
+L'interface Swagger est disponible sur \url{http://localhost:8000/docs}.
+Le frontend Vite sert l'application sur \url{http://localhost:5173} et
+proxifie \code{/api/*} vers le backend en retirant le préfixe \code{/api}.
+
+\end{document}
