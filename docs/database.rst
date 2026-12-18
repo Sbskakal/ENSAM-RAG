@@ -1,15 +1,16 @@
-Database
-========
+Base de données
+===============
 
-Database ``rag_db`` on PostgreSQL 18 with pgvector. Schema files live in
-``database/`` (``02_schema.sql``, migrations, ``03_seed.sql``, ``11_pgvector.sql``).
+Base ``rag_db`` sur PostgreSQL 18 avec pgvector. Les fichiers de schéma se
+trouvent dans ``database/`` (``02_schema.sql``, migrations, ``03_seed.sql``,
+``11_pgvector.sql``).
 
 Tables
 ------
 
 ``users``
     ``id``, ``name``, ``role`` (``admin``/``user``), ``email``, ``password``
-    (bcrypt hash), ``created_at``.
+    (hachage bcrypt), ``created_at``.
 
 ``documents``
     ``id``, ``name``, ``filiere`` (``filiere_enum``), ``encadrant``,
@@ -20,8 +21,8 @@ Tables
 
 ``chunks``
     ``id`` (``"<document_id>:c:<n>"``), ``document_id`` (FK documents),
-    ``page`` (1-based), ``content``, ``sha256``, ``embedding vector``,
-    ``indexed_at``. HNSW cosine index.
+    ``page`` (base 1), ``content``, ``sha256``, ``embedding vector``,
+    ``indexed_at``. Index HNSW cosinus.
 
 ``history``
     ``id``, ``titre``, ``creation_date``, ``user_id`` (FK users).
@@ -33,11 +34,11 @@ Tables
 
 ``citation``
     ``id``, ``document_id`` (FK documents, ``ON DELETE SET NULL``),
-    ``document1`` (document name kept for display), ``filiere``,
+    ``document1`` (nom du document conservé pour l'affichage), ``filiere``,
     ``encadrant``, ``page``.
 
-Enums
------
+Énumérations
+-------------
 
 ``filiere_enum``
     ``IATD``, ``GED``, ``CIVIL``, ``GEE``, ``GIP``, ``GI-ILSI``, ``GME``,
@@ -49,24 +50,29 @@ Enums
 Relations
 ---------
 
-* A user owns many histories; a history contains many messages (deleted in
-  cascade).
-* An AI message points to at most one citation via ``messages.meta_data``.
-* A citation references at most one document; ``document1`` preserves the
-  title if the document is later deleted.
-* A document has many chunks. Chunk display metadata (title, author, filière,
-  encadrant) is **not** copied into chunks; retrieval joins ``documents`` at
-  query time, so metadata edits take effect immediately without reindexing.
+* Un utilisateur possède plusieurs historiques ; un historique contient
+  plusieurs messages (supprimés en cascade).
+* Un message IA pointe vers au plus une citation via ``messages.meta_data``.
+* Une citation référence au plus un document ; ``document1`` conserve le
+  titre si le document est supprimé ultérieurement.
+* Un document possède plusieurs morceaux. Les métadonnées d'affichage des
+  morceaux (titre, auteur, filière, encadrant) ne sont **pas** copiées dans
+  ``chunks`` ; la recherche joint ``documents`` au moment de la requête, si
+  bien que les modifications de métadonnées prennent effet immédiatement sans
+  réindexation.
 
-Citation cleanup
-----------------
+Nettoyage des citations
+-----------------------
 
-Citations become orphaned when their referencing messages are removed. The
-helper ``_drop_orphan_citations`` (``app/routers/histories.py``) deletes
-citation rows that no message references anymore. It is called only by:
+Les citations deviennent orphelines lorsque les messages qui les référencent
+sont supprimés. L'utilitaire ``_drop_orphan_citations``
+(``app/routers/histories.py``) supprime les lignes de ``citation`` qu'aucun
+message ne référence plus. Il n'est appelé que par :
 
 * ``DELETE /history/{id}``
 * ``DELETE /messages/{id}``
-* ``PATCH /messages/{id}`` (editing a human message deletes all later messages)
+* ``PATCH /messages/{id}`` (modifier un message humain supprime tous les
+  messages suivants)
 
-Reading messages (``GET /history/{id}/messages``) never deletes anything.
+La lecture des messages (``GET /history/{id}/messages``) ne supprime jamais
+rien.

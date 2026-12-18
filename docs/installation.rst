@@ -1,19 +1,21 @@
 Installation
 ============
 
-Prerequisites
--------------
+Prérequis
+---------
 
-* Python 3.11+ (3.12/3.13 used in development).
-* Node.js 18+ and npm.
-* Docker with the ``pgvector/pgvector:pg18`` image.
-* An OpenRouter API key (for the chat LLM, embeddings and Jev), or a
-  DeepSeek key for the chat LLM. A ``fake`` provider exists for offline tests.
+* Python 3.11+ (3.12/3.13 utilisés en développement).
+* Node.js 18+ et npm.
+* Docker avec l'image ``pgvector/pgvector:pg18``.
+* Une clé API OpenRouter (pour le LLM de chat, les embeddings et Jev), ou une
+  clé DeepSeek pour le LLM de chat. Un fournisseur ``fake`` existe pour les
+  tests hors ligne.
 
-Database setup
---------------
+Configuration de la base de données
+-----------------------------------
 
-The local PostgreSQL data lives in ``./bd``; uploaded PDFs live in ``./pdf``.
+Les données PostgreSQL locales se trouvent dans ``./bd`` ; les PDF téléversés
+dans ``./pdf``.
 
 .. code-block:: bash
 
@@ -22,24 +24,24 @@ The local PostgreSQL data lives in ``./bd``; uploaded PDFs live in ``./pdf``.
      -v "$PWD/bd:/var/lib/postgresql" \
      pgvector/pgvector:pg18
 
-   # If the container is stopped:
+   # Si le conteneur est arrêté :
    docker start my-postgres
 
-   # Fresh database:
+   # Base vierge :
    docker exec -i my-postgres psql -U postgres -v ON_ERROR_STOP=1 < database/01_create_database.sql
    docker exec -i my-postgres psql -U postgres -d rag_db -v ON_ERROR_STOP=1 < database/02_schema.sql
    docker exec -i my-postgres psql -U postgres -d rag_db -v ON_ERROR_STOP=1 < database/03_seed.sql
    docker exec -i my-postgres psql -U postgres -d rag_db -v ON_ERROR_STOP=1 < database/11_pgvector.sql
 
-Demo accounts
--------------
+Comptes de démonstration
+------------------------
 
 .. list-table::
    :header-rows: 1
 
    * - Email
-     - Password
-     - Role
+     - Mot de passe
+     - Rôle
    * - ``admin@ensam.edu.ma``
      - ``admin123``
      - admin
@@ -50,8 +52,8 @@ Demo accounts
      - ``lina123``
      - user
 
-Passwords are stored as bcrypt hashes produced by PostgreSQL ``pgcrypto``
-(``crypt(password, gen_salt('bf'))``).
+Les mots de passe sont stockés sous forme de hachages bcrypt produits par
+``pgcrypto`` de PostgreSQL (``crypt(password, gen_salt('bf'))``).
 
 Backend
 -------
@@ -63,15 +65,15 @@ Backend
    .venv\Scripts\activate
    pip install -r requirements.txt
 
-   # from the repository root:
+   # depuis la racine du dépôt :
    uvicorn backend.main:app --reload --port 8000
 
-* Swagger UI: http://localhost:8000/docs
-* Health check: ``GET /health``
+* Interface Swagger : http://localhost:8000/docs
+* Vérification de santé : ``GET /health``
 
-Environment variables are read from ``backend/.env``. See
-:doc:`reference` for the full list. Minimal configuration for a connected
-setup:
+Les variables d'environnement sont lues depuis ``backend/.env``. Voir
+:doc:`reference` pour la liste complète. Configuration minimale pour un
+ensemble connecté :
 
 .. code-block:: ini
 
@@ -91,10 +93,11 @@ setup:
 
 .. warning::
 
-   If ``EMBEDDING_PROVIDER=openrouter``, the ``chunks.embedding`` column must
-   have 1024 dimensions (migration ``13_embedding_dimensions.sql``). The local
-   ``sentence`` provider uses 384 dimensions. Existing vectors are deleted when
-   the dimension changes, so every document must be reindexed afterwards.
+   Si ``EMBEDDING_PROVIDER=openrouter``, la colonne ``chunks.embedding`` doit
+   avoir 1024 dimensions (migration ``13_embedding_dimensions.sql``). Le
+   fournisseur local ``sentence`` utilise 384 dimensions. Les vecteurs
+   existants sont supprimés lorsque la dimension change, donc chaque document
+   doit être réindexé ensuite.
 
 Frontend
 --------
@@ -105,28 +108,28 @@ Frontend
    npm install
    npm run dev
 
-Open http://localhost:5173. Vite proxies ``/api/*`` to
-``http://127.0.0.1:8000`` and strips the ``/api`` prefix.
+Ouvrir http://localhost:5173. Vite redirige ``/api/*`` vers
+``http://127.0.0.1:8000`` et retire le préfixe ``/api``.
 
-Project layout
---------------
+Arborescence du projet
+----------------------
 
 .. code-block:: text
 
    backend/
-     main.py                  FastAPI assembly: CORS, routers, /health
+     main.py                  assemblage FastAPI : CORS, routeurs, /health
      app/
-       config.py              environment settings
-       db.py                  PostgreSQL helpers
+       config.py              paramètres d'environnement
+       db.py                  utilitaires PostgreSQL
        deps.py                get_db, JWT, current_user / require_admin
-       schemas.py             Pydantic contracts
+       schemas.py             contrats Pydantic
        routers/               auth, users, documents, ingestion, chat, histories
        services/              documents.py, ingestion.py
        rag/                   graph, chat_graph, decision, rewrite, store, llm, ...
-     tests/                   pytest suite
-   database/                  SQL schema, migrations and seed scripts
-   frontend/                  React + Vite application
-   pdf/                       uploaded PDF files: pdf/<sha256>.pdf
-   docs/                      this Sphinx documentation + UML diagrams
-   evaluation/                DeepEval benchmark and results
-   Rapport/                   LaTeX project report
+     tests/                   suite pytest
+   database/                  schéma SQL, migrations et scripts de données initiales
+   frontend/                  application React + Vite
+   pdf/                       fichiers PDF téléversés : pdf/<sha256>.pdf
+   docs/                      cette documentation Sphinx + diagrammes UML
+   evaluation/                benchmark DeepEval et résultats
+   Rapport/                   rapport de projet LaTeX

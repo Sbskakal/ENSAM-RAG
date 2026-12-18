@@ -1,88 +1,91 @@
 Architecture
 ============
 
-Layers
-------
+Couches
+-------
 
 .. code-block:: text
 
    +-----------------------+       +------------------------+       +----------------------+
-   | React frontend        | HTTP  | FastAPI backend        | SQL   | PostgreSQL 18        |
+   | Frontend React        | HTTP  | Backend FastAPI        | SQL   | PostgreSQL 18        |
    | Vite :5173            | ----> | uvicorn :8000          | ----> | + pgvector (rag_db)  |
-   | /api/* proxy          | /api  | routers + services     |       |                      |
+   | proxy /api/*          | /api  | routeurs + services    |       |                      |
    +-----------------------+       +------------------------+       +----------------------+
                                            |      |
                                            |      +-----------------------------------+
                                            | HTTPS                                    |
                                            v                                          v
                               +-----------------------------+              +---------------------+
-                              | OpenRouter APIs             |              | Disk: pdf/<sha>.pdf |
-                              | chat LLM, embeddings, Jev   |              +---------------------+
+                              | API OpenRouter              |              | Disque : pdf/<sha>.pdf |
+                              | LLM chat, embeddings, Jev   |              +---------------------+
                               +-----------------------------+
 
-The backend is the only component that talks to PostgreSQL, the disk and the
-external services.
+Le backend est le seul composant qui communique avec PostgreSQL, le disque et
+les services externes.
 
-Backend modules
----------------
+Modules du backend
+------------------
 
 ========================================  ===============================================================
-Module                                    Responsibility
+Module                                    Responsabilité
 ========================================  ===============================================================
-``backend/main.py``                       FastAPI app, CORS, router registration, ``GET /health``
-``app/config.py``                         Environment settings and defaults
-``app/db.py``                             Connection context manager and document helpers
-``app/deps.py``                           ``get_db``, JWT creation/decoding, ``get_current_user``,
+``backend/main.py``                       Application FastAPI, CORS, enregistrement des routeurs, ``GET /health``
+``app/config.py``                         Paramètres d'environnement et valeurs par défaut
+``app/db.py``                             Gestionnaire de contexte de connexion et utilitaires documents
+``app/deps.py``                           ``get_db``, création/décodage JWT, ``get_current_user``,
                                           ``require_admin``
-``app/schemas.py``                        Pydantic request/response models
+``app/schemas.py``                        Modèles Pydantic de requête/réponse
 ``app/routers/auth.py``                   ``POST /login``, ``GET /me``
-``app/routers/users.py``                  Admin user CRUD
-``app/routers/documents.py``              Admin document CRUD, ``POST /add``, ``/add/bulk``,
-                                          file upload/download/replace/delete
-``app/routers/ingestion.py``              ``POST /documents``, status, reindex, metadata, delete
+``app/routers/users.py``                  CRUD des utilisateurs (admin)
+``app/routers/documents.py``              CRUD documents (admin), ``POST /add``, ``/add/bulk``,
+                                          téléversement/téléchargement/remplacement/suppression de fichier
+``app/routers/ingestion.py``              ``POST /documents``, statut, réindexation, métadonnées, suppression
 ``app/routers/chat.py``                   ``POST /chat``, ``POST /chat/stream`` (SSE)
-``app/routers/histories.py``              History and message endpoints, orphan citation cleanup
-``app/services/documents.py``             PDF validation, disk storage, registration, deletion
-``app/services/ingestion.py``             Runs the ingestion graph, updates document statuses
-``app/rag/graph.py``                      LangGraph ingestion graph (PDF -> chunks -> pgvector)
-``app/rag/chat_graph.py``                 LangGraph chat decision graph
-``app/rag/decision.py``                   Jev client: judge, grade, classify_filiere
-``app/rag/rewrite.py``                    Rewrite prompt, payload validation
-``app/rag/store.py``                      ``chunks`` queries (pgvector) and metadata SQL search
-``app/rag/llm.py``                        LLM providers (OpenRouter / DeepSeek / fake)
-``app/rag/embeddings.py``                 Embedding providers (sentence, openrouter, fake)
-``app/rag/chat.py``                       Answer system prompt, generation, abstention messages
-``app/rag/metadata.py``                   Metadata validation/merge helpers
-``app/rag/validation.py``                 PDF magic-byte/size validation
+``app/routers/histories.py``              Points d'accès historique et messages, nettoyage des citations orphelines
+``app/services/documents.py``             Validation PDF, stockage disque, enregistrement, suppression
+``app/services/ingestion.py``             Exécute le graphe d'ingestion, met à jour les statuts des documents
+``app/rag/graph.py``                      Graphe d'ingestion LangGraph (PDF -> morceaux -> pgvector)
+``app/rag/chat_graph.py``                 Graphe de décision de chat LangGraph
+``app/rag/decision.py``                   Client Jev : judge, grade, classify_filiere
+``app/rag/rewrite.py``                    Prompt de réécriture, validation de la charge utile
+``app/rag/store.py``                      Requêtes ``chunks`` (pgvector) et recherche SQL sur les métadonnées
+``app/rag/llm.py``                        Fournisseurs LLM (OpenRouter / DeepSeek / fake)
+``app/rag/embeddings.py``                 Fournisseurs d'embeddings (sentence, openrouter, fake)
+``app/rag/chat.py``                       Prompt système de réponse, génération, messages d'abstention
+``app/rag/metadata.py``                   Utilitaires de validation/fusion des métadonnées
+``app/rag/validation.py``                 Validation PDF par octets magiques/taille
 ========================================  ===============================================================
 
-Request lifecycle
------------------
+Cycle de vie d'une requête
+--------------------------
 
-1. The browser sends every request to ``/api/<path>``. The Vite dev server
-   proxies it to FastAPI and strips the prefix.
-2. FastAPI validates the body with Pydantic models.
-3. Protected routes resolve the current user from the ``Authorization`` bearer
-   token (``get_current_user``). Admin routes additionally check the role
-   (``require_admin``).
-4. Routers call services or RAG modules; database access uses short-lived
-   psycopg connections (``with connection(...)`` commits on success).
-5. Responses are returned as JSON, 204/202 statuses where appropriate, or as a
-   Server-Sent Events stream for ``POST /chat/stream``.
+1. Le navigateur envoie chaque requête vers ``/api/<path>``. Le serveur de
+   développement Vite la redirige vers FastAPI et retire le préfixe.
+2. FastAPI valide le corps avec les modèles Pydantic.
+3. Les routes protégées résolvent l'utilisateur courant à partir du jeton
+   porteur ``Authorization`` (``get_current_user``). Les routes d'administration
+   vérifient en plus le rôle (``require_admin``).
+4. Les routeurs appellent des services ou des modules RAG ; l'accès à la base
+   utilise des connexions psycopg de courte durée (``with connection(...)``
+   valide la transaction en cas de succès).
+5. Les réponses sont renvoyées en JSON, avec des statuts 204/202 selon le cas,
+   ou sous forme de flux Server-Sent Events pour ``POST /chat/stream``.
 
-Two workflows
--------------
+Deux workflows
+--------------
 
-Document ingestion
-   Admin uploads a PDF (``POST /add`` or ``POST /add/bulk`` or
-   ``POST /documents``). The file is validated, deduplicated by SHA-256, saved
-   to disk and registered in ``documents``. Indexing runs the LangGraph
-   ingestion graph: hashing, text extraction/OCR, metadata proposal,
-   Jev filière classification, splitting and embedding into ``chunks``.
-   Details: :doc:`ingestion`.
+Ingestion des documents
+   L'administrateur téléverse un PDF (``POST /add``, ``POST /add/bulk`` ou
+   ``POST /documents``). Le fichier est validé, dédupliqué par SHA-256,
+   enregistré sur disque et déclaré dans ``documents``. L'indexation exécute
+   le graphe d'ingestion LangGraph : hachage, extraction de texte/OCR,
+   proposition de métadonnées, classification de filière par Jev, découpage
+   et calcul des embeddings dans ``chunks``.
+   Détails : :doc:`ingestion`.
 
 Conversation
-   The user sends a question to ``POST /chat/stream``. The LangGraph decision
-   graph runs guard -> Jev judge -> rewrite -> retrieval (vector or metadata)
-   -> Jev grade -> generation, then saves the citation and AI message.
-   Details: :doc:`chat`.
+   L'utilisateur envoie une question à ``POST /chat/stream``. Le graphe de
+   décision LangGraph exécute guard -> judge Jev -> reformulation -> recherche
+   (vectorielle ou métadonnées) -> grade Jev -> génération, puis enregistre la
+   citation et le message IA.
+   Détails : :doc:`chat`.

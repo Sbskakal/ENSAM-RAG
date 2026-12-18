@@ -1,133 +1,142 @@
-Chat and RAG
-============
+Chat et RAG
+===========
 
-Two endpoints share the same decision pipeline:
+Deux points d'accès partagent le même pipeline de décision :
 
-* ``POST /chat`` — synchronous JSON response (fallback for clients).
-* ``POST /chat/stream`` — Server-Sent Events (used by the UI).
+* ``POST /chat`` — réponse JSON synchrone (solution de repli pour les
+  clients).
+* ``POST /chat/stream`` — Server-Sent Events (utilisé par l'interface).
 
-Request body (``ChatRequest``): ``message`` (required), ``history_id``,
-``top_k`` (default 10, clamped to 1..10), ``history`` (optional list of
-``{sender, message}`` turns), ``mode`` (``auto`` default, ``baseline``,
-``decision``). ``mode="baseline"`` bypasses all decision logic: vector search
--> generate -> cite the first result.
+Corps de la requête (``ChatRequest``) : ``message`` (obligatoire),
+``history_id``, ``top_k`` (10 par défaut, borné à 1..10), ``history`` (liste
+facultative de tours ``{sender, message}``), ``mode`` (``auto`` par défaut,
+``baseline``, ``decision``). ``mode="baseline"`` court-circuite toute la
+logique de décision : recherche vectorielle -> génération -> citation du
+premier résultat.
 
-Decision graph (``rag/chat_graph.py``)
---------------------------------------
+Graphe de décision (``rag/chat_graph.py``)
+------------------------------------------
 
 .. code-block:: text
 
    START
-     -> guard (anchored greeting regex)
-        -> greeting: smalltalk -> END
-        -> otherwise:
-           judge (ONE Jev Decisions request, three noul questions)
-             - needs_context   : depends on previous turns?
-             - conversational  : purely greeting/thanks/acknowledgment?
-             - metadata_query  : asks for database metadata (list/count/filter
-                                 by filiere, encadrant, author, year, company)?
-           -> conversational: smalltalk -> END
-           -> otherwise: prepare (rewrite + filters)
+     -> guard (regex ancrée de salutation)
+        -> salutation : smalltalk -> END
+        -> sinon :
+           judge (UNE requête Jev Decisions, trois questions noul)
+             - needs_context   : dépend des tours précédents ?
+             - conversational  : purement salutation/remerciement/acquiescement ?
+             - metadata_query  : demande des métadonnées de la base (liste/compte/filtre
+                                 par filière, encadrant, auteur, année, entreprise) ?
+           -> conversational : smalltalk -> END
+           -> sinon : prepare (reformulation + filtres)
                 should_rewrite = rewrite_enabled AND rewrite_llm
                                  AND (metadata_query
-                                      OR (history non-empty AND needs_context))
-                IF should_rewrite:
-                    rewrite LLM -> JSON {query, filiere, year, encadrant, author}
-                    (bad JSON/error -> raw message, no filters)
-                ELSE: raw message, no filters
-                filters = non-null fields
-                route = "metadata" if filters has filiere|encadrant|author
-                        else "rag"
-                -> route "metadata": SQL search on documents -> generate
-                -> route "rag": pgvector top-k chunks -> grade (Jev)
+                                      OR (historique non vide AND needs_context))
+                SI should_rewrite :
+                    LLM de reformulation -> JSON {query, filiere, year, encadrant, author}
+                    (JSON invalide/erreur -> message brut, aucun filtre)
+                SINON : message brut, aucun filtre
+                filtres = champs non nuls
+                route = "metadata" si filtres contient filiere|encadrant|author
+                        sinon "rag"
+                -> route "metadata" : recherche SQL sur documents -> génération
+                -> route "rag" : top-k morceaux pgvector -> grade (Jev)
 
-   grade (Jev, rag route only)
-     - per-passage relevance passage_1..N (noul, threshold 0.5)
-     - citation choice (passage_i or none)
-     - no relevant passage -> abstain (NO_CONTEXT_ANSWER), no citation
-     - Jev unavailable -> keep all passages, sufficient=true, citation=0
-     - sufficient -> relevant subset + citation_index
+   grade (Jev, route rag uniquement)
+     - pertinence par passage passage_1..N (noul, seuil 0,5)
+     - choix de la citation (passage_i ou none)
+     - aucun passage pertinent -> abstention (NO_CONTEXT_ANSWER), aucune citation
+     - Jev indisponible -> conserver tous les passages, sufficient=true, citation=0
+     - sufficient -> sous-ensemble pertinent + citation_index
 
    generate
-     - full graph (generate=True): LLM answer from relevant passages
-     - streaming plan graph (generate=False): returns results + planned answer
-       (smalltalk/abstain already have one); otherwise the endpoint streams
-       the chat LLM tokens itself
+     - graphe complet (generate=True) : réponse LLM à partir des passages pertinents
+     - graphe de planification en flux (generate=False) : renvoie les résultats + une
+       réponse planifiée (smalltalk/abstain en ont déjà une) ; sinon le point d'accès
+       diffuse lui-même les jetons du LLM de chat
 
-   persist citation + AI message -> done event
+   persistance citation + message IA -> événement done
 
-Greeting guard
-~~~~~~~~~~~~~~
+Garde de salutation
+~~~~~~~~~~~~~~~~~~~
 
-A strict regex matches messages made only of greeting/thanks tokens
-(``bonjour``, ``merci``, ``ok``, ``hello``, ``thank you``...). A greeting
-followed by a real question is not small talk.
+Une regex stricte reconnaît les messages composés uniquement de jetons de
+salutation/remerciement (``bonjour``, ``merci``, ``ok``, ``hello``,
+``thank you``...). Une salutation suivie d'une vraie question n'est pas du
+small talk.
 
-Jev judge
+Judge Jev
 ~~~~~~~~~
 
-``JevDecisionClient.judge`` (``rag/decision.py``) sends one request with
-``needs_context``, ``conversational`` and ``metadata_query``. If Jev is
-disabled or fails, defaults are ``needs_context=true``,
+``JevDecisionClient.judge`` (``rag/decision.py``) envoie une seule requête avec
+``needs_context``, ``conversational`` et ``metadata_query``. Si Jev est
+désactivé ou échoue, les valeurs par défaut sont ``needs_context=true``,
 ``conversational=false``, ``metadata_query=false`` (fail-open).
 
-Note that ``metadata_query`` only triggers the rewrite step; it never routes
-directly to SQL. Routing depends solely on the filters the rewrite extracts.
-A year alone does not trigger metadata routing.
+Noter que ``metadata_query`` déclenche uniquement l'étape de reformulation ;
+elle ne route jamais directement vers SQL. Le routage dépend uniquement des
+filtres extraits par la reformulation. Une année seule ne déclenche pas le
+routage métadonnées.
 
-Rewrite
-~~~~~~~
+Reformulation
+~~~~~~~~~~~~~
 
-Jev only answers typed ``noul``/``choice`` questions and cannot write free
-text, so ``rag/rewrite.py`` uses the regular chat LLM (``REWRITE_MODEL``) and
-requests strict JSON with keys ``query, filiere, year, encadrant, author``.
-The query is rewritten to stand alone (pronouns/ellipsis resolved); filters
-must never invent a person. Any failure falls back to the raw message with no
-filters.
+Jev ne répond qu'à des questions typées ``noul``/``choice`` et ne peut pas
+produire de texte libre ; c'est pourquoi ``rag/rewrite.py`` utilise le LLM de
+chat habituel (``REWRITE_MODEL``) et demande un JSON strict avec les clés
+``query, filiere, year, encadrant, author``. La requête est reformulée pour
+être autonome (pronoms/ellipses résolus) ; les filtres ne doivent jamais
+inventer une personne. Tout échec revient au message brut sans filtres.
 
-Retrieval
+Recherche
 ~~~~~~~~~
 
-* **rag route**: ``store.query_chunks(query, n_results=top_k)`` embeds the
-  query, ranks chunks by pgvector cosine distance (``<=>``) and joins
-  ``documents`` for title, author, filière, encadrant, page.
-* **metadata route**: ``store.search_documents(**filters)`` runs exact SQL on
-  ``documents`` (filière equality, ILIKE on encadrant/author, year). Results
-  become citable chunks via ``document_to_chunk`` (page is ``None``).
+* **route rag** : ``store.query_chunks(query, n_results=top_k)`` calcule
+  l'embedding de la requête, classe les morceaux par distance cosinus pgvector
+  (``<=>``) et joint ``documents`` pour le titre, l'auteur, la filière,
+  l'encadrant et la page.
+* **route metadata** : ``store.search_documents(**filters)`` exécute du SQL
+  exact sur ``documents`` (égalité de filière, ILIKE sur encadrant/auteur,
+  année). Les résultats deviennent des morceaux citables via
+  ``document_to_chunk`` (la page vaut ``None``).
 
-Grading and citation
+Notation et citation
 ~~~~~~~~~~~~~~~~~~~~
 
-``JevDecisionClient.grade`` sends one request asking ``passage_1..N``
-relevance (``noul``, kept when score >= ``DECISION_THRESHOLD``, default 0.5)
-and a ``citation`` choice. If the chosen passage is invalid or ``none``, the
-highest-scoring relevant passage is cited. On Jev failure, all passages are
-kept and the first is cited.
+``JevDecisionClient.grade`` envoie une requête demandant la pertinence de
+``passage_1..N`` (``noul``, conservé si score >= ``DECISION_THRESHOLD``, 0,5
+par défaut) et un choix ``citation``. Si le passage choisi est invalide ou vaut
+``none``, le passage pertinent au meilleur score est cité. En cas d'échec de
+Jev, tous les passages sont conservés et le premier est cité.
 
-``_citation_from_results`` extracts metadata of the chosen result
-(``document_id``, ``document1``, ``filiere``, ``encadrant``, ``page``) and
-inserts a ``citation`` row only when the result has a title. The AI message
-stores that id in ``meta_data``; otherwise ``meta_data`` is NULL.
+``_citation_from_results`` extrait les métadonnées du résultat choisi
+(``document_id``, ``document1``, ``filiere``, ``encadrant``, ``page``) et
+insère une ligne ``citation`` uniquement lorsque le résultat a un titre. Le
+message IA stocke cet identifiant dans ``meta_data`` ; sinon ``meta_data``
+vaut NULL.
 
-Persistence
+Persistance
 -----------
 
-Streaming (``POST /chat/stream``)
-    Inside the generator: create history if needed, insert the human message,
-    commit, emit ``start``; emit ``status(retrieving)``; run plan -> emit
-    ``meta``; emit status/token events; insert citation + AI message, commit;
-    emit ``done`` with the saved message, citation and results. On exception
-    or client disconnect before the reply is saved, an interrupted AI message
-    is inserted with ``meta_data = NULL`` (preserves human -> ai alternation)
-    and an ``error`` event is emitted when possible.
+Flux (``POST /chat/stream``)
+    Dans le générateur : créer l'historique si besoin, insérer le message
+    humain, valider, émettre ``start`` ; émettre ``status(retrieving)`` ;
+    exécuter le plan -> émettre ``meta`` ; émettre les événements
+    status/token ; insérer la citation + le message IA, valider ; émettre
+    ``done`` avec le message sauvegardé, la citation et les résultats. En cas
+    d'exception ou de déconnexion du client avant l'enregistrement de la
+    réponse, un message IA interrompu est inséré avec ``meta_data = NULL``
+    (préserve l'alternance humain -> ia) et un événement ``error`` est émis
+    lorsque c'est possible.
 
-Non-streaming (``POST /chat``)
-    Same graph with ``generate=True``; ``_persist_exchange`` creates history
-    if needed, inserts citation, human message and AI message. The ``get_db``
-    dependency commits on successful request completion.
+Non-flux (``POST /chat``)
+    Même graphe avec ``generate=True`` ; ``_persist_exchange`` crée
+    l'historique si besoin, insère la citation, le message humain et le
+    message IA. La dépendance ``get_db`` valide en fin de requête réussie.
 
-SSE events
-~~~~~~~~~~
+Événements SSE
+~~~~~~~~~~~~~~
 
 ``status``
     ``{stage: "retrieving" | "generating"}``
@@ -142,15 +151,19 @@ SSE events
 ``error``
     ``{message, history_id?, answer_message?}``
 
-Histories and deletion
-----------------------
+Historiques et suppression
+--------------------------
 
-``routers/histories.py`` serves history/message CRUD. Editing a human message
-deletes every later message in that history; deleting a message deletes it and
-all following messages. Both operations, plus deleting a history, call
-``_drop_orphan_citations`` to delete citations no message references anymore.
+``routers/histories.py`` assure le CRUD des historiques et des messages.
+Modifier un message humain supprime tous les messages suivants de cet
+historique ; supprimer un message supprime celui-ci et tous les messages qui
+suivent. Ces deux opérations, ainsi que la suppression d'un historique,
+appellent ``_drop_orphan_citations`` pour supprimer les citations qu'aucun
+message ne référence plus.
 
-Refreshing the chat page only calls ``GET /history/{id}/messages`` (read-only,
-``LEFT JOIN citation``). The in-memory ``retrievalCache`` in the frontend is
-lost on reload, so source cards disappear; the persisted ``CitationCard`` is
-rebuilt from the database whenever ``messages.meta_data`` is set.
+Rafraîchir la page de chat appelle seulement ``GET /history/{id}/messages``
+(lecture seule, ``LEFT JOIN citation``). Le cache en mémoire
+``retrievalCache`` du frontend est perdu au rechargement, si bien que les
+cartes de sources disparaissent ; le composant persistant ``CitationCard`` est
+reconstruit à partir de la base de données dès que ``messages.meta_data`` est
+défini.

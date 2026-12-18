@@ -1,84 +1,90 @@
-Testing
-========
+Tests
+=====
 
-Backend tests
--------------
+Tests du backend
+----------------
 
 .. code-block:: bash
 
    cd backend
    python -m pytest -q
 
-The suite uses fake embeddings and fake LLMs; no PostgreSQL, network access or
-model download is required for the unit tests. Coverage includes:
+La suite utilise des embeddings factices et des LLM factices ; aucun
+PostgreSQL, accès réseau ni téléchargement de modèle n'est nécessaire pour les
+tests unitaires. La couverture comprend :
 
-* ingestion graph: native PDF, scanned/OCR path, duplicate handling,
-  idempotent reindex;
-* chat prompt construction and answer generation fallbacks;
-* PDF validation;
-* metadata validation/merge helpers;
-* Jev decision parsers (``gate_from_answers``, ``rewrite_from_payload``);
-* chat graph behaviour: greeting regex, conversational small talk, rewrite
-  triggering via ``needs_context`` and ``metadata_query``, metadata routing
-  requiring explicit filters, abstention, citation index mapping and the
-  planning graph.
+* graphe d'ingestion : PDF natif, chemin numérisé/OCR, gestion des doublons,
+  réindexation idempotente ;
+* construction du prompt de chat et solutions de repli de génération de
+  réponse ;
+* validation PDF ;
+* utilitaires de validation/fusion des métadonnées ;
+* analyseurs de décisions Jev (``gate_from_answers``,
+  ``rewrite_from_payload``) ;
+* comportement du graphe de chat : regex de salutation, small talk
+  conversationnel, déclenchement de la reformulation via ``needs_context`` et
+  ``metadata_query``, routage métadonnées exigeant des filtres explicites,
+  abstention, correspondance d'index de citation et graphe de planification.
 
-Evaluation harness
-------------------
+Harnais d'évaluation
+--------------------
 
-The ``evaluation/`` folder contains a benchmark and a DeepEval runner:
+Le dossier ``evaluation/`` contient un benchmark et un exécuteur DeepEval :
 
-* ``rag_test_set_50.json`` — 50-question test set with context, expected
-  answers and expected source chunk ids.
-* ``rag_benchmark.json`` — benchmark dataset (30 cases: 20 answerable and
-  abstention cases).
-* ``run_deepeval.py`` — runs the live chat graph for each case, computes
-  deterministic retrieval metrics and DeepEval LLM-judge metrics.
-* ``rag_report.py`` — renders an HTML/PDF visual report.
-* ``results/`` — saved results for ``top_k=10`` and ``top_k=6``.
+* ``rag_test_set_50.json`` — jeu de test de 50 questions avec contexte,
+  réponses attendues et identifiants de morceaux sources attendus.
+* ``rag_benchmark.json`` — jeu de données de benchmark (30 cas : 20 cas avec
+  réponse et cas d'abstention).
+* ``run_deepeval.py`` — exécute le graphe de chat réel pour chaque cas, calcule
+  des métriques de recherche déterministes et des métriques DeepEval jugées par
+  LLM.
+* ``rag_report.py`` — génère un rapport visuel HTML/PDF.
+* ``results/`` — résultats enregistrés pour ``top_k=10`` et ``top_k=6``.
 
-Deterministic metrics
----------------------
+Métriques déterministes
+-----------------------
 
-For each answerable case, let ``expected_set`` be its
-``expected_source_ids``, ``raw_ids`` the chunks returned by retrieval in rank
-order and ``relevant_ids`` the chunks kept after Jev grading.
+Pour chaque cas avec réponse, soit ``expected_set`` son
+``expected_source_ids``, ``raw_ids`` les morceaux renvoyés par la recherche
+dans l'ordre de classement et ``relevant_ids`` les morceaux conservés après la
+notation Jev.
 
 ``hit@k`` (``retrieval_hit_at_k``)
-    ``True`` if any id in ``raw_ids[:k]`` is in ``expected_set``; averaged
-    (rate) over answerable cases.
+    ``True`` si un identifiant de ``raw_ids[:k]`` appartient à
+    ``expected_set`` ; moyenné (taux) sur les cas avec réponse.
 
 ``recall@k`` (``retrieval_recall_at_k``)
-    ``len(set(raw_ids) & expected_set) / len(expected_set)``; averaged
-    (mean) over answerable cases.
+    ``len(set(raw_ids) & expected_set) / len(expected_set)`` ; moyenné
+    (moyenne) sur les cas avec réponse.
 
 ``MRR`` (``retrieval_mrr``)
-    ``1 / (rank of first expected hit)`` (1-based), or 0 if no hit; mean over
-    answerable cases.
+    ``1 / (rang de la première correspondance attendue)`` (base 1), ou 0 si
+    aucune correspondance ; moyenne sur les cas avec réponse.
 
 ``top1_hit``
-    ``raw_ids[0] in expected_set``; rate.
+    ``raw_ids[0] in expected_set`` ; taux.
 
 ``graded_relevant_hit``
-    some expected chunk survives Jev grading (present in ``relevant_ids``);
-    rate.
+    un morceau attendu survit à la notation Jev (présent dans
+    ``relevant_ids``) ; taux.
 
 ``citation_hit``
-    the actually cited chunk (``relevant_ids[citation_index]``) is an expected
-    chunk; rate.
+    le morceau réellement cité (``relevant_ids[citation_index]``) est un
+    morceau attendu ; taux.
 
 ``abstention_accuracy``
-    ``predicted_abstain == should_abstain``; rate across all cases.
+    ``predicted_abstain == should_abstain`` ; taux sur tous les cas.
 
 ``overall_accuracy`` ("Precision Global")
-    rate of ``overall_pass``: for ``should_abstain`` cases, ``abstention_correct``;
-    for answerable cases, DeepEval Correctness success **and** no predicted
-    abstention.
+    taux de ``overall_pass`` : pour les cas ``should_abstain``,
+    ``abstention_correct`` ; pour les cas avec réponse, succès DeepEval
+    Correctness **et** aucune abstention prédite.
 
 ``embedding_answer_similarity``
-    cosine similarity between embeddings of the actual and expected answers
-    (non-abstain cases).
+    similarité cosinus entre les embeddings des réponses réelle et attendue
+    (cas sans abstention).
 
-DeepEval LLM-judge metrics (threshold 0.7, judge model Qwen via OpenRouter)
-include ``correctness`` (GEval), ``faithfulness``, ``answer_relevancy``,
-``contextual_precision``, ``contextual_recall`` and ``contextual_relevancy``.
+Les métriques DeepEval jugées par LLM (seuil 0,7, modèle juge Qwen via
+OpenRouter) comprennent ``correctness`` (GEval), ``faithfulness``,
+``answer_relevancy``, ``contextual_precision``, ``contextual_recall`` et
+``contextual_relevancy``.

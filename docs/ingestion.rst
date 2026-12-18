@@ -1,137 +1,148 @@
 Ingestion
 =========
 
-Ingestion has two phases: **registration** (save the PDF file + a document
-row) and **indexing** (run the LangGraph ingestion graph to produce chunks and
-embeddings).
+L'ingestion comporte deux phases : **l'enregistrement** (sauvegarde du fichier
+PDF + d'une ligne document) et **l'indexation** (exécution du graphe
+d'ingestion LangGraph pour produire les morceaux et leurs embeddings).
 
-Upload endpoints
-----------------
+Points d'accès de téléversement
+-------------------------------
 
 =================================  ===========================================================
-Endpoint                           Behaviour
+Point d'accès                      Comportement
 =================================  ===========================================================
-``POST /add``                      Upload one PDF (admin). Supports ``metadata_mode=auto|manual``,
-                                   optional metadata fields and ``status``. Registers the document
-                                   only; the client then calls ``POST /documents/{id}/reindex``.
-``POST /add/bulk``                 Upload several PDFs, always ``auto``. Registers documents
-                                   only; the client reindexes each accepted id.
-``POST /documents``                Upload one or several PDFs with ``metadata_mode``. Registers
-                                   documents **and** schedules ``process_document`` as a
-                                   FastAPI background task. Multiple files force ``auto``.
+``POST /add``                      Téléverse un PDF (admin). Prend en charge ``metadata_mode=auto|manual``,
+                                   des champs de métadonnées facultatifs et ``status``. Enregistre
+                                   uniquement le document ; le client appelle ensuite
+                                   ``POST /documents/{id}/reindex``.
+``POST /add/bulk``                 Téléverse plusieurs PDF, toujours en ``auto``. Enregistre les
+                                   documents uniquement ; le client réindexe chaque identifiant accepté.
+``POST /documents``                Téléverse un ou plusieurs PDF avec ``metadata_mode``. Enregistre
+                                   les documents **et** planifie ``process_document`` comme tâche
+                                   d'arrière-plan FastAPI. Plusieurs fichiers imposent ``auto``.
 =================================  ===========================================================
 
-Registration
-------------
-
-1. **Read/validate the upload** (``services/documents.py``): extension/content
-   type, empty check, size limit (``MAX_UPLOAD_MB``, default 50 MB).
-2. **Validate PDF bytes** (``rag/validation.py``): the header ``%PDF-`` must
-   appear in the first 1024 bytes; compute SHA-256.
-3. **Deduplicate**: if a document with the same ``sha256`` exists, return 409
-   with the existing document id. The ``UNIQUE(sha256)`` constraint is a
-   second guard.
-4. **Store the PDF** atomically as ``pdf/<sha256>.pdf``.
-5. **Insert the document row** with ``status='waiting'``, ``metadata_mode``,
-   ``file_path``, ``file_name``, ``file_size``, ``sha256``, ``uploaded_by``.
-
-Metadata modes
+Enregistrement
 --------------
 
+1. **Lire/valider le téléversement** (``services/documents.py``) : extension/type
+   de contenu, contrôle de vacuité, limite de taille (``MAX_UPLOAD_MB``, 50 Mo
+   par défaut).
+2. **Valider les octets du PDF** (``rag/validation.py``) : l'en-tête ``%PDF-``
+   doit apparaître dans les 1024 premiers octets ; calcul du SHA-256.
+3. **Dédupliquer** : si un document de même ``sha256`` existe, renvoyer 409 avec
+   l'identifiant du document existant. La contrainte ``UNIQUE(sha256)`` est
+   une seconde barrière.
+4. **Stocker le PDF** de façon atomique sous ``pdf/<sha256>.pdf``.
+5. **Insérer la ligne document** avec ``status='waiting'``, ``metadata_mode``,
+   ``file_path``, ``file_name``, ``file_size``, ``sha256``, ``uploaded_by``.
+
+Modes de métadonnées
+--------------------
+
 ``auto``
-    Missing metadata fields may be filled from the PDF by the ingestion graph
-    (LLM metadata proposal + Jev filière classifier).
+    Les champs de métadonnées manquants peuvent être complétés à partir du PDF
+    par le graphe d'ingestion (proposition de métadonnées par LLM +
+    classificateur de filière Jev).
 
 ``manual``
-    Admin-provided name, filière, encadrant, author and year are authoritative;
-    the LLM never rewrites them, including on reindex.
+    Le nom, la filière, l'encadrant, l'auteur et l'année fournis par
+    l'administrateur font foi ; le LLM ne les réécrit jamais, y compris lors
+    d'une réindexation.
 
-The ingestion graph
--------------------
+Le graphe d'ingestion
+---------------------
 
-``services/ingestion.py::process_document`` orchestrates the run; the graph in
-``rag/graph.py`` only turns a PDF path into indexed chunks.
+``services/ingestion.py::process_document`` orchestre l'exécution ; le graphe
+de ``rag/graph.py`` se contente de transformer un chemin de PDF en morceaux
+indexés.
 
 .. code-block:: text
 
    START
      -> hash_file
-        -> duplicate? END
-        -> otherwise load_text
-             -> avg chars/page < 200 ? load_ocr -> propose_metadata
-             -> otherwise                 propose_metadata
+        -> doublon ? END
+        -> sinon load_text
+             -> moyenne caractères/page < 200 ? load_ocr -> propose_metadata
+             -> sinon                            propose_metadata
              -> split -> index -> END
 
-Nodes
+Nœuds
 ~~~~~
 
 ``hash_file``
-    Recompute the file SHA-256 and check ``store.has_sha256`` (exists in
-    ``chunks``). A duplicate ends the graph and the document status becomes
-    ``error`` with ``status_detail.stage = "duplicate"``.
+    Recalcule le SHA-256 du fichier et vérifie ``store.has_sha256`` (présence
+    dans ``chunks``). Un doublon termine le graphe et le statut du document
+    devient ``error`` avec ``status_detail.stage = "duplicate"``.
 
 ``load_text``
-    ``PyMuPDFLoader`` produces one document per page (0-based page metadata).
-    NUL bytes are replaced by spaces (PostgreSQL text cannot store them).
+    ``PyMuPDFLoader`` produit un document par page (métadonnées de page en base
+    0). Les octets NUL sont remplacés par des espaces (le type text de
+    PostgreSQL ne peut pas les stocker).
 
-Scanned-PDF detection
-    If average characters per page is below ``MIN_CHARS_PER_PAGE`` (200), the
-    PDF is treated as scanned.
+Détection des PDF numérisés
+    Si le nombre moyen de caractères par page est inférieur à
+    ``MIN_CHARS_PER_PAGE`` (200), le PDF est traité comme numérisé.
 
 ``load_ocr``
-    Renders each page at 200 dpi with PyMuPDF and runs RapidOCR (CPU) on the
-    image. Requires ``rapidocr-onnxruntime``; missing package raises an
-    explicit error.
+    Rend chaque page à 200 dpi avec PyMuPDF et exécute RapidOCR (CPU) sur
+    l'image. Nécessite ``rapidocr-onnxruntime`` ; l'absence du paquet lève une
+    erreur explicite.
 
 ``propose_metadata``
-    Skipped in ``manual`` mode. In ``auto`` mode, the first 3 pages (max 6000
-    chars) are wrapped in ``<document>`` delimiters with an instruction to
-    ignore embedded instructions (prompt-injection guard). The LLM is called
-    in JSON mode and proposes: ``title``, ``author``, ``year``, ``filiere``,
-    ``encadrant``, ``company``, ``keywords``. Failures return ``{}`` so
-    ingestion continues.
+    Ignoré en mode ``manual``. En mode ``auto``, les 3 premières pages (6000
+    caractères max) sont encadrées par ``<document>`` avec une consigne
+    d'ignorer les instructions qui y figurent (garde contre l'injection de
+    prompt). Le LLM est appelé en mode JSON et propose : ``title``, ``author``,
+    ``year``, ``filiere``, ``encadrant``, ``company``, ``keywords``. En cas
+    d'échec, il renvoie ``{}`` pour que l'ingestion se poursuive.
 
-    Filière classification (Jev): an explicit filière code/name on the cover
-    page wins; a strong biomedical signal returns ``UNKNOWN``; otherwise one
-    Jev request asks ``biomedical`` (noul) and ``filiere`` (choice among the
-    filière descriptions). Confidence below 0.6 returns ``UNKNOWN``.
+    Classification de filière (Jev) : un code/nom explicite de filière sur la
+    page de garde l'emporte ; un signal biomédical fort renvoie ``UNKNOWN`` ;
+    sinon une requête Jev demande ``biomedical`` (noul) et ``filiere`` (choix
+    parmi les descriptions de filières). Une confiance inférieure à 0,6
+    renvoie ``UNKNOWN``.
 
 ``split``
-    ``RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)``;
-    page numbers are converted to 1-based for citations.
+    ``RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)`` ;
+    les numéros de page sont convertis en base 1 pour les citations.
 
 ``index``
-    If no chunks were produced, stale vectors for the document are deleted and
-    ``n_chunks = 0``. Otherwise chunk ids are ``"<document_id>:c:<i>"``;
-    ``store.add_chunks`` embeds the texts and in one transaction deletes the
-    document's previous chunks and inserts/replaces the new rows.
+    Si aucun morceau n'a été produit, les vecteurs obsolètes du document sont
+    supprimés et ``n_chunks = 0``. Sinon les identifiants de morceaux sont
+    ``"<document_id>:c:<i>"`` ; ``store.add_chunks`` calcule les embeddings des
+    textes et, dans une seule transaction, supprime les morceaux précédents du
+    document puis insère/remplace les nouvelles lignes.
 
-``propose_metadata`` and ``index`` use ``RetryPolicy(max_attempts=3)``.
+``propose_metadata`` et ``index`` utilisent ``RetryPolicy(max_attempts=3)``.
 
-Status lifecycle
-----------------
+Cycle de vie des statuts
+------------------------
 
 .. code-block:: text
 
-   (insert) -> waiting
-   process_document start -> running
+   (insertion) -> waiting
+   début process_document -> running
    n_chunks > 0 -> indexed
-   duplicate / no extractable text / exception -> error
+   doublon / aucun texte extractible / exception -> error
    reindex_document -> waiting -> running -> indexed | error
 
-``process_document`` writes ``running`` at the start, updates metadata when
-needed, then sets the final status and ``status_detail`` (pages, chunks,
-sha256, metadata, mode, timestamps; on errors: stage and message). On any
-exception, created vectors are deleted before setting ``error``. Only
-``reindex_document`` sets ``waiting`` again.
+``process_document`` écrit ``running`` au démarrage, met à jour les
+métadonnées si nécessaire, puis définit le statut final et ``status_detail``
+(pages, morceaux, sha256, métadonnées, mode, horodatages ; en cas d'erreur :
+étape et message). En cas d'exception, les vecteurs créés sont supprimés avant
+de passer à ``error``. Seul ``reindex_document`` remet le statut à
+``waiting``.
 
-Reindex, metadata edit and delete
----------------------------------
+Réindexation, édition des métadonnées et suppression
+----------------------------------------------------
 
-* ``POST /documents/{id}/reindex``: delete existing chunks, status -> waiting,
-  rerun the full graph (auto mode re-proposes metadata; manual does not).
-* ``PATCH /documents/{id}/metadata``: update allowed document fields only; no
-  re-embedding needed because retrieval joins ``documents`` at query time.
-* ``DELETE /documents/{id}``: delete chunks, delete the document row, delete
-  the stored PDF from disk. Citations keep their text; their
-  ``document_id`` becomes NULL.
+* ``POST /documents/{id}/reindex`` : supprime les morceaux existants, statut
+  -> waiting, relance tout le graphe (le mode auto repropose les métadonnées ;
+  le mode manual non).
+* ``PATCH /documents/{id}/metadata`` : met à jour uniquement les champs de
+  document autorisés ; aucun nouveau calcul d'embedding n'est nécessaire car la
+  recherche joint ``documents`` au moment de la requête.
+* ``DELETE /documents/{id}`` : supprime les morceaux, la ligne document et le
+  PDF stocké sur disque. Les citations conservent leur texte ; leur
+  ``document_id`` devient NULL.

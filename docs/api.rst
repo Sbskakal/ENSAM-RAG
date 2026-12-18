@@ -1,117 +1,125 @@
-API Reference
+Référence API
 =============
 
-All endpoints return JSON unless noted. Protected endpoints expect
-``Authorization: Bearer <jwt>``. Admin endpoints require ``role == "admin"``.
+Tous les points d'accès renvoient du JSON sauf mention contraire. Les points
+d'accès protégés attendent ``Authorization: Bearer <jwt>``. Les points d'accès
+d'administration exigent ``role == "admin"``.
 
-Authentication
---------------
+Authentification
+----------------
 
 ``POST /login``
-    Body: ``{email, password}``. Returns ``{access_token, token_type, user}``.
-    401 on invalid credentials.
+    Corps : ``{email, password}``. Renvoie ``{access_token, token_type, user}``.
+    401 si les identifiants sont invalides.
 
 ``GET /me``
-    Returns the authenticated user profile.
+    Renvoie le profil de l'utilisateur authentifié.
 
 Chat
 ----
 
 ``POST /chat``
-    Body: ``{message, history_id?, top_k?, history?, mode?}``.
-    Returns ``ChatAnswerResponse`` with ``answer``, ``results``,
-    ``history_id``, ``user_message``, ``answer_message`` (with ``citation``),
+    Corps : ``{message, history_id?, top_k?, history?, mode?}``.
+    Renvoie ``ChatAnswerResponse`` avec ``answer``, ``results``,
+    ``history_id``, ``user_message``, ``answer_message`` (avec ``citation``),
     ``route``, ``standalone_query``, ``sufficient``, ``model``.
-    404 unknown/unowned ``history_id``; 422 empty message; 503 retrieval or
-    generation failure.
+    404 si ``history_id`` inconnu ou non possédé ; 422 si le message est vide ;
+    503 en cas d'échec de la recherche ou de la génération.
 
 ``POST /chat/stream``
-    Same body. Returns ``text/event-stream`` with events described in
+    Même corps. Renvoie ``text/event-stream`` avec les événements décrits dans
     :doc:`chat`.
 
 Conversations
 -------------
 
 ``GET /history``
-    List the current user's conversations, newest first.
+    Liste les conversations de l'utilisateur courant, les plus récentes en
+    premier.
 
 ``POST /history``
-    Create an empty conversation (201). Optional body ``{titre}``.
+    Crée une conversation vide (201). Corps facultatif ``{titre}``.
 
 ``PATCH /history/{history_id}``
-    Rename a conversation. Body ``{titre}`` (non-empty). 404 if not owned.
+    Renomme une conversation. Corps ``{titre}`` (non vide). 404 si elle
+    n'appartient pas à l'utilisateur.
 
 ``DELETE /history/{history_id}``
-    204. Deletes the history (messages cascade) and orphan citations.
+    204. Supprime l'historique (les messages en cascade) et les citations
+    orphelines.
 
 ``GET /history/{history_id}/messages``
-    List messages chronologically, each with its joined ``citation`` object
-    or ``null``.
+    Liste les messages par ordre chronologique, chacun avec son objet
+    ``citation`` joint ou ``null``.
 
 ``GET /messages?history_id=...``
-    Alias for listing messages by query parameter.
+    Alias pour lister les messages via un paramètre de requête.
 
 ``PATCH /messages/{message_id}``
-    Edit a human message. Body ``{message}``. Deletes every later message in
-    the same history and orphan citations. Returns the remaining message list.
-    422 if the target is not a human message or the text is empty.
+    Modifie un message humain. Corps ``{message}``. Supprime tous les messages
+    suivants du même historique et les citations orphelines. Renvoie la liste
+    des messages restants. 422 si la cible n'est pas un message humain ou si le
+    texte est vide.
 
 ``DELETE /messages/{message_id}``
-    204. Deletes the message and every later message in the history; cleans
-    orphan citations.
+    204. Supprime le message et tous les messages suivants de l'historique ;
+    nettoie les citations orphelines.
 
-Admin users
------------
+Administration des utilisateurs
+-------------------------------
 
 ``GET /admin/users``, ``POST /admin/users``, ``GET/PATCH/DELETE /admin/users/{id}``
-    User management (search query supported on the list endpoint).
+    Gestion des utilisateurs (recherche prise en charge sur le point d'accès
+    de liste).
 
-Admin documents and uploads
----------------------------
+Administration des documents et téléversements
+----------------------------------------------
 
 ``GET /admin/documents``
-    List/search documents.
+    Liste/recherche des documents.
 
 ``POST /admin/documents``
-    Create a metadata-only document (no PDF).
+    Crée un document de métadonnées seul (sans PDF).
 
 ``GET/PATCH/DELETE /admin/documents/{id}``
-    Read, update metadata fields, or delete a document.
+    Lire, mettre à jour les champs de métadonnées ou supprimer un document.
 
 ``GET /admin/documents/{id}/file``
-    Download the stored PDF.
+    Télécharge le PDF stocké.
 
 ``PUT /admin/documents/{id}/file``
-    Replace/attach the PDF (validated, deduplicated by SHA-256).
+    Remplace/associe le PDF (validé, dédupliqué par SHA-256).
 
 ``DELETE /admin/documents/{id}/file``
-    Remove the stored PDF while keeping the document metadata.
+    Supprime le PDF stocké tout en conservant les métadonnées du document.
 
 ``POST /add``
-    Multipart upload (admin): ``file``, optional ``name``, ``filiere``,
-    ``encadrant``, ``author``, ``year``, ``company``, ``metadata_mode``
-    (``auto``/``manual``), ``status``. Returns the created document (201).
+    Téléversement multipart (admin) : ``file``, facultatifs ``name``,
+    ``filiere``, ``encadrant``, ``author``, ``year``, ``company``,
+    ``metadata_mode`` (``auto``/``manual``), ``status``. Renvoie le document
+    créé (201).
 
 ``POST /add/bulk``
-    Multipart with several ``files``. Always automatic metadata. Returns
-    ``{ids, status, rejected}`` (202).
+    Multipart avec plusieurs ``files``. Toujours en métadonnées automatiques.
+    Renvoie ``{ids, status, rejected}`` (202).
 
 Ingestion
 ---------
 
 ``POST /documents``
-    Multipart upload with ``files`` and ``metadata_mode``; registers documents
-    and schedules background processing. Returns ``{ids, status, rejected}``
-    (202).
+    Téléversement multipart avec ``files`` et ``metadata_mode`` ; enregistre
+    les documents et planifie leur traitement en arrière-plan. Renvoie
+    ``{ids, status, rejected}`` (202).
 
 ``GET /documents/{id}/status``
-    Returns ``id, name, status, status_detail, file_path, sha256``.
+    Renvoie ``id, name, status, status_detail, file_path, sha256``.
 
 ``POST /documents/{id}/reindex``
-    Delete existing chunks and rerun ingestion in the background (202).
+    Supprime les morceaux existants et relance l'ingestion en arrière-plan
+    (202).
 
 ``PATCH /documents/{id}/metadata``
-    Update allowed metadata fields on the document row.
+    Met à jour les champs de métadonnées autorisés sur la ligne du document.
 
 ``DELETE /documents/{id}``
-    Delete chunks, document row and stored PDF (204).
+    Supprime les morceaux, la ligne document et le PDF stocké (204).
